@@ -11,6 +11,7 @@ public class Enemy : MonoBehaviour
     // TODO: this needs to be affected by EnemySpawner, because it has to change with the tempo or they'll overlap
     private float speed;
     private EnemyDirection direction;
+    private bool wasMissed = false;
 
     private EnemySpawner enemySpawner;
     private Player player;
@@ -44,12 +45,23 @@ public class Enemy : MonoBehaviour
         if (player.IsPointInHurtbox(transform.position))
         {
             player.Damage();
-            this.Damage();
+            this.Kill();
         }
     }
 
-    public void Damage()
+    public void Hit()
+    {
+        if (!wasMissed) Kill();
+    }
+
+    private void Kill()
     {
         enemySpawner.DestroyEnemy(this);
+    }
+
+    public void Miss()
+    {
+        wasMissed = true;
+        GetComponent<SpriteRenderer>().color = Color.red;
     }
 }

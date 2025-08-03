@@ -47,7 +47,6 @@ public class EnemySpawner : MonoBehaviour
             {
                 AddNewEnemy(EnemyDirection.FromRight);
             }
-            Debug.Log($"Spawning {leftSpawn} {rightSpawn}");
             timeUntilNextSpawn = timeBetweenSpawns;
         }
     }

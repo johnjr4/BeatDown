@@ -1,22 +1,28 @@
 using UnityEngine;
+using static UnityEngine.Rendering.DebugUI;
 
 public class Player : MonoBehaviour
 {
     // Hitbox parameters
     [Range(0f, 10f)]
-    [SerializeField] private float hitboxOffset;
+    [SerializeField] private float missboxOffset;
     [Range(0f, 10f)]
-    [SerializeField] private float hitboxSize;
+    [SerializeField] private float missboxSize;
+    [Range(0f, 1f)]
+    [SerializeField] private float hitboxPercentage;
 
     // Internal references
     private BoxCollider2D hurtbox;
 
     // External references
     [SerializeField] EnemySpawner enemySpawner;
+    // TODO: Remove these and do it right
+    [SerializeField] private Transform leftMarker;
+    [SerializeField] private Transform rightMarker;
 
     // Exposed properties
-    public float LeftBound { get { return hurtbox.bounds.min.x; } }
-    public float RightBound { get { return hurtbox.bounds.max.x; } }
+    //public float LeftBound { get { return hurtbox.bounds.min.x; } }
+    //public float RightBound { get { return hurtbox.bounds.max.x; } }
 
     private void Awake()
     {
@@ -26,29 +32,41 @@ public class Player : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        var leftBox = GetLeftHitbox();
+        var rightBox = GetRightHitbox();
+        leftMarker.position = new Vector2((leftBox.x + leftBox.y) / 2, leftMarker.position.y);
+        rightMarker.position = new Vector2((rightBox.x + rightBox.y) / 2, rightMarker.position.y);
     }
 
     // Update is called once per frame
     void Update()
     {
+        //DrawBoxes();
         // TODO: Using new input system (or at least future-proofing for mobile) should be top priority
-        if (Input.GetMouseButtonDown(0))
+        if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.A))
         {
             // Attack left
-            Enemy leftEnemy = enemySpawner.GetClosestEnemy(EnemyDirection.FromLeft);
-            if (leftEnemy != null && IsInHitbox(leftEnemy.XPos, false)) 
-            {
-                leftEnemy.Damage();
-            }
+            AttackDirection(false);
         }
-        if (Input.GetMouseButtonDown(1))
+        if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.D))
         {
             // Attack right
-            Enemy rightEnemy = enemySpawner.GetClosestEnemy(EnemyDirection.FromRight);
-            if (rightEnemy != null && IsInHitbox(rightEnemy.XPos, true))
+            AttackDirection(true);
+        }
+    }
+
+    private void AttackDirection(bool isRightAttack)
+    {
+        Enemy enemy = enemySpawner.GetClosestEnemy(isRightAttack ? EnemyDirection.FromRight : EnemyDirection.FromLeft);
+        if (enemy != null)
+        {
+            if (IsInHitbox(enemy.XPos, isRightAttack))
             {
-                rightEnemy.Damage();
+                enemy.Hit();
+            }
+            else if (IsInMissbox(enemy.XPos, isRightAttack))
+            {
+                enemy.Miss();
             }
         }
     }
@@ -56,31 +74,62 @@ public class Player : MonoBehaviour
     // [start, end] where start is closer to the player
     private Vector2 GetLeftHitbox()
     {
-        return new Vector2(transform.position.x - hitboxOffset, transform.position.x - (hitboxOffset + hitboxSize));
+        return GetHitbox(false);
     }
 
     // [start, end] where start is closer to the player
     private Vector2 GetRightHitbox()
     {
-        return new Vector2(transform.position.x + hitboxOffset, transform.position.x + hitboxOffset + hitboxSize);
+        return GetHitbox(true);
     }
 
+    // [start, end] where start is closer to the player
     private Vector2 GetHitbox(bool isRight)
     {
-        return isRight ? GetRightHitbox() : GetLeftHitbox();
+        var missbox = GetMissbox(isRight);
+        float closeBoundT = 0.5f - hitboxPercentage / 2f;
+        float farBoundT = 0.5f + hitboxPercentage / 2f;
+        return new Vector2(Mathf.Lerp(missbox.x, missbox.y, closeBoundT), Mathf.Lerp(missbox.x, missbox.y, farBoundT));
+    }
+
+    // [start, end] where start is closer to the player
+    private Vector2 GetLeftMissbox()
+    {
+        return new Vector2(transform.position.x - missboxOffset, transform.position.x - (missboxOffset + missboxSize));
+    }
+
+    // [start, end] where start is closer to the player
+    private Vector2 GetRightMissbox()
+    {
+        return new Vector2(transform.position.x + missboxOffset, transform.position.x + missboxOffset + missboxSize);
+    }
+
+    private Vector2 GetMissbox(bool isRight)
+    {
+        return isRight ? GetRightMissbox() : GetLeftMissbox();
     }
 
     private bool IsInHitbox(float xPos, bool isRightHitbox)
     {
-        Vector2 hitbox = GetHitbox(isRightHitbox);
-        if (isRightHitbox)
+        return IsInBox(xPos, isRightHitbox, GetHitbox(isRightHitbox));
+    }
+
+    private bool IsInMissbox(float xPos, bool isRightMissbox)
+    {
+        return IsInBox(xPos, isRightMissbox, GetMissbox(isRightMissbox));
+    }
+
+    private bool IsInBox(float xPos, bool isRightSide, Vector2 box)
+    {
+        if (isRightSide)
         {
-            // Right hitbox, x is lower, y is higher
-            return xPos <= hitbox.y && xPos >= hitbox.x;
-        } else
+            // Right box, x is lower, y is higher
+            return xPos <= box.y && xPos >= box.x;
+        }
+        else
         {
-            // Left hitbox, y is lower, x is higher
-            return xPos <= hitbox.x && xPos >= hitbox.y;
+            // Left box, y is lower, x is higher
+            return xPos <= box.x && xPos >= box.y;
         }
     }
 
@@ -93,14 +142,44 @@ public class Player : MonoBehaviour
     {
         Vector3 dir = Vector3.up * 10;
         float yval = transform.position.y;
-        Gizmos.color = Color.blue;
         var leftHitbox = GetLeftHitbox();
         var rightHitbox = GetRightHitbox();
+        var leftMissbox = GetLeftMissbox();
+        var rightMissbox = GetRightMissbox();
+
+        Gizmos.color = Color.blue;
+        Gizmos.DrawRay(new Vector3(leftMissbox.x, yval, 0), dir);
+        Gizmos.DrawRay(new Vector3(leftMissbox.y, yval, 0), dir);
+        Gizmos.color = Color.red;
+        Gizmos.DrawRay(new Vector3(rightMissbox.x, yval, 0), dir);
+        Gizmos.DrawRay(new Vector3(rightMissbox.y, yval, 0), dir);
+        Gizmos.color = Color.green;
         Gizmos.DrawRay(new Vector3(leftHitbox.x, yval, 0), dir);
         Gizmos.DrawRay(new Vector3(leftHitbox.y, yval, 0), dir);
-        Gizmos.color = Color.red;
         Gizmos.DrawRay(new Vector3(rightHitbox.x, yval, 0), dir);
         Gizmos.DrawRay(new Vector3(rightHitbox.y, yval, 0), dir);
+    }
+
+    private void DrawBoxes()
+    {
+        Vector3 dir = Vector3.up * 10;
+        float yval = transform.position.y;
+        var leftHitbox = GetLeftHitbox();
+        var rightHitbox = GetRightHitbox();
+        var leftMissbox = GetLeftMissbox();
+        var rightMissbox = GetRightMissbox();
+
+        //Gizmos.color = Color.blue;
+        Debug.DrawRay(new Vector3(leftMissbox.x, yval, 0), dir);
+        Debug.DrawRay(new Vector3(leftMissbox.y, yval, 0), dir);
+        //Gizmos.color = Color.red;
+        Debug.DrawRay(new Vector3(rightMissbox.x, yval, 0), dir);
+        Debug.DrawRay(new Vector3(rightMissbox.y, yval, 0), dir);
+        //Gizmos.color = Color.green;
+        Debug.DrawRay(new Vector3(leftHitbox.x, yval, 0), dir);
+        Debug.DrawRay(new Vector3(leftHitbox.y, yval, 0), dir);
+        Debug.DrawRay(new Vector3(rightHitbox.x, yval, 0), dir);
+        Debug.DrawRay(new Vector3(rightHitbox.y, yval, 0), dir);
     }
 
     public bool IsPointInHurtbox(Vector2 point)
