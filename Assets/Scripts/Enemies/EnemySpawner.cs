@@ -12,8 +12,11 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private float spawnChance = 0.5f;
     [Range(2f, 30f)]
     [SerializeField] private float spawnDistanceFromOrigin = 10f;
+    [Range(0f, 1f)]
+    [SerializeField] private float percentFlipEnemies = 0f;
     [SerializeField] private float enemySpeed = 2f;
-    [SerializeField] private GameObject enemyPrefab;
+    [SerializeField] private GameObject basicEnemyPrefab;
+    [SerializeField] private GameObject flipEnemyPrefab;
 
     private float timeUntilNextSpawn;
     // Keeps track of all enemies currently "alive"
@@ -65,12 +68,18 @@ public class EnemySpawner : MonoBehaviour
         relevantQueue.Enqueue(newEnemy);
     }
 
+    private GameObject GetRandomEnemyPrefab()
+    {
+        float randomNum = Random.Range(0f, 1f);
+        return (randomNum <= percentFlipEnemies) ? flipEnemyPrefab : basicEnemyPrefab;
+    }
+
     private Enemy SpawnEnemy(bool isFromRight)
     {
         // TODO: What a hideous function this is
         float xPos = (!isFromRight ? -spawnDistanceFromOrigin : spawnDistanceFromOrigin);
         Vector3 spawnLocation = new Vector3(xPos, transform.position.y, 0);
-        var newEnemyGameObject = Instantiate(enemyPrefab, spawnLocation, Quaternion.identity, transform);
+        var newEnemyGameObject = Instantiate(GetRandomEnemyPrefab(), spawnLocation, Quaternion.identity, transform);
         Enemy newEnemy = newEnemyGameObject.GetComponent<Enemy>();
 
         if (newEnemy == null)
