@@ -45,24 +45,34 @@ public class Player : MonoBehaviour
         // TODO: Using new input system (or at least future-proofing for mobile) should be top priority
         if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.A))
         {
-            // Attack left
-            AttackDirection(false);
+            // Hit left
+            AttackDirection(false, AttackType.Hit);
+        } else if (Input.GetMouseButtonUp(0) || Input.GetKeyUp(KeyCode.A))
+        {
+            // Flip left
+            AttackDirection(false, AttackType.Flip);
         }
         if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.D))
         {
-            // Attack right
-            AttackDirection(true);
+            // Hit right
+            AttackDirection(true, AttackType.Hit);
+        } else if (Input.GetMouseButtonUp(1) || Input.GetKeyUp(KeyCode.D))
+        {
+            // Flip right
+            AttackDirection(true, AttackType.Flip);
+
         }
     }
 
-    private void AttackDirection(bool isRightAttack)
+    private void AttackDirection(bool isRightAttack, AttackType type)
     {
         Enemy enemy = enemySpawner.GetClosestEnemy(isRightAttack ? EnemyDirection.FromRight : EnemyDirection.FromLeft);
         if (enemy != null)
         {
             if (IsInHitbox(enemy.XPos, isRightAttack))
             {
-                enemy.Hit();
+                if (type == AttackType.Hit) enemy.Hit();
+                else enemy.Flip();
             }
             else if (IsInMissbox(enemy.XPos, isRightAttack))
             {
@@ -186,4 +196,10 @@ public class Player : MonoBehaviour
     {
         return hurtbox.bounds.Contains(point);
     }
+}
+
+public enum AttackType
+{
+    Hit,
+    Flip
 }

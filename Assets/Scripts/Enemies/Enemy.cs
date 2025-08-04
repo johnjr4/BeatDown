@@ -6,7 +6,7 @@ public enum EnemyDirection
     FromRight
 }
 
-public class Enemy : MonoBehaviour
+abstract public class Enemy : MonoBehaviour
 {
     // TODO: this needs to be affected by EnemySpawner, because it has to change with the tempo or they'll overlap
     private float speed;
@@ -17,6 +17,7 @@ public class Enemy : MonoBehaviour
     private Player player;
 
     public float XPos { get { return transform.position.x; } }
+    protected bool WasMissed { get { return wasMissed; } }
 
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -49,12 +50,11 @@ public class Enemy : MonoBehaviour
         }
     }
 
-    public void Hit()
-    {
-        if (!wasMissed) Kill();
-    }
+    abstract public void Hit();
+    
+    abstract public void Flip();
 
-    private void Kill()
+    protected void Kill()
     {
         enemySpawner.DestroyEnemy(this);
     }

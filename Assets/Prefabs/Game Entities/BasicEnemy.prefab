@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 7195354887354758687}
   - component: {fileID: 1584103554231673658}
-  - component: {fileID: 2179764841623740170}
+  - component: {fileID: 1562774946964070143}
   m_Layer: 0
-  m_Name: Enemy
+  m_Name: BasicEnemy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -88,7 +88,7 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
---- !u!114 &2179764841623740170
+--- !u!114 &1562774946964070143
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -97,6 +97,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 6502715623566624257}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b2d3057735b58ae44822fda37e9752c3, type: 3}
+  m_Script: {fileID: 11500000, guid: 96f1be83bc9d7f54382d264376422088, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
