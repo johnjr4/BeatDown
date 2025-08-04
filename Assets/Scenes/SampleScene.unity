@@ -803,8 +803,10 @@ MonoBehaviour:
   timeBetweenSpawns: 0.67
   spawnChance: 0.243
   spawnDistanceFromOrigin: 10
+  percentFlipEnemies: 0
   enemySpeed: 3.25
-  enemyPrefab: {fileID: 6502715623566624257, guid: 4f589cf223bf94946b47911ff164eb18, type: 3}
+  basicEnemyPrefab: {fileID: 6502715623566624257, guid: 4f589cf223bf94946b47911ff164eb18, type: 3}
+  flipEnemyPrefab: {fileID: 6502715623566624257, guid: f740870af00f63c46bf0a4d8b5b0085c, type: 3}
   player: {fileID: 850363564}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

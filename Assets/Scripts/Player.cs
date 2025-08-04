@@ -71,12 +71,11 @@ public class Player : MonoBehaviour
         {
             if (IsInHitbox(enemy.XPos, isRightAttack))
             {
-                if (type == AttackType.Hit) enemy.Hit();
-                else enemy.Flip();
+                enemy.Attack(type);
             }
             else if (IsInMissbox(enemy.XPos, isRightAttack))
             {
-                enemy.Miss();
+                enemy.Miss(type);
             }
         }
     }

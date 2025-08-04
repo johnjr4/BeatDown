@@ -2,14 +2,8 @@ using UnityEngine;
 
 public class BasicEnemy : Enemy
 {
-    public override void Flip()
+    protected override bool IsVulnerableToAttackType(AttackType type)
     {
-        // Do nothing for basic enemy
-        // TODO: Should this be a miss?
-    }
-
-    public override void Hit()
-    {
-        if (!WasMissed) Kill();
+        return type == AttackType.Hit;
     }
 }

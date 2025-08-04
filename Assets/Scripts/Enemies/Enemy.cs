@@ -50,16 +50,41 @@ abstract public class Enemy : MonoBehaviour
         }
     }
 
-    abstract public void Hit();
-    
-    abstract public void Flip();
+    // Return true if this enemy is vulnerable to this AttackType, false otherwise
+    abstract protected bool IsVulnerableToAttackType(AttackType type);
+
+    public void Attack(AttackType type)
+    {
+        if (!wasMissed) 
+        {
+            if (IsVulnerableToAttackType(type))
+            {
+                // TODO: revise if multiple hits
+                Kill();
+            } else
+            {
+                TrueMiss();
+            }
+        };
+    }
 
     protected void Kill()
     {
         enemySpawner.DestroyEnemy(this);
+        // TODO: animate cool death that looks different for different enemies
     }
 
-    public void Miss()
+    public void Miss(AttackType type)
+    {
+        if (IsVulnerableToAttackType(type))
+        {
+            // Right attack, wrong time == true miss
+            TrueMiss();
+        }
+        // Else it was an irrelevant attack type, not a real miss
+    }
+
+    private void TrueMiss()
     {
         wasMissed = true;
         GetComponent<SpriteRenderer>().color = Color.red;
