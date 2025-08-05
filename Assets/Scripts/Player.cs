@@ -24,6 +24,21 @@ public class Player : MonoBehaviour
     //public float LeftBound { get { return hurtbox.bounds.min.x; } }
     //public float RightBound { get { return hurtbox.bounds.max.x; } }
 
+    [Header("Debug Options")]
+    [SerializeField] private bool enablePerfectHits = false;
+
+    public float GetLeftHitPoint()
+    {
+        var hitbox = GetLeftHitbox();
+        return (hitbox.x + hitbox.y) / 2f;
+    }
+
+    public float GetRightHitPoint()
+    {
+        var hitbox = GetRightHitbox();
+        return (hitbox.x + hitbox.y) / 2f;
+    }
+
     private void Awake()
     {
         hurtbox = GetComponent<BoxCollider2D>();
@@ -36,6 +51,11 @@ public class Player : MonoBehaviour
         var rightBox = GetRightHitbox();
         leftMarker.position = new Vector2((leftBox.x + leftBox.y) / 2, leftMarker.position.y);
         rightMarker.position = new Vector2((rightBox.x + rightBox.y) / 2, rightMarker.position.y);
+        if (enablePerfectHits)
+        {
+            TempoManager.OnBeat += (r) => AttackDirection(false, AttackType.Hit);
+            TempoManager.OnBeat += (r) => AttackDirection(true, AttackType.Hit);
+        }
     }
 
     // Update is called once per frame
@@ -71,10 +91,12 @@ public class Player : MonoBehaviour
         {
             if (IsInHitbox(enemy.XPos, isRightAttack))
             {
+                Debug.Log($"Enemy was {Mathf.Abs(enemy.XPos - (isRightAttack ? GetRightHitPoint() : GetLeftHitPoint()))} from perfect hit point");
                 enemy.Attack(type);
             }
             else if (IsInMissbox(enemy.XPos, isRightAttack))
             {
+                Debug.Log($"Missed enemy was {Mathf.Abs(enemy.XPos - (isRightAttack ? GetRightHitPoint() : GetLeftHitPoint()))} from perfect hit point");
                 enemy.Miss(type);
             }
         }

@@ -6,19 +6,20 @@ public class EnemySpawner : MonoBehaviour
 {
     // Spawning parameters
     [Header("Spawning Parameters")]
-    [Range(0.05f, 2f)]
-    [SerializeField] private float timeBetweenSpawns = 1f;
     [Range(0f, 1f)]
     [SerializeField] private float spawnChance = 0.5f;
-    [Range(2f, 30f)]
-    [SerializeField] private float spawnDistanceFromOrigin = 10f;
     [Range(0f, 1f)]
     [SerializeField] private float percentFlipEnemies = 0f;
+    [Range(0.5f, 20f)]
     [SerializeField] private float enemySpeed = 2f;
+    [Range(1, 20)]
+    [SerializeField] private int beatsForEnemyTravel = 1;
     [SerializeField] private GameObject basicEnemyPrefab;
     [SerializeField] private GameObject flipEnemyPrefab;
+    // x values only
+    private float leftSpawnPoint;
+    private float rightSpawnPoint;
 
-    private float timeUntilNextSpawn;
     // Keeps track of all enemies currently "alive"
     private Queue<Enemy> leftEnemies = new Queue<Enemy>();
     private Queue<Enemy> rightEnemies = new Queue<Enemy>();
@@ -30,27 +31,51 @@ public class EnemySpawner : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        timeUntilNextSpawn = timeBetweenSpawns;
+        // Cover exactly 1 beat for enemies to get there
+        double secondsPerBeat = TempoManager.Instance.SecondsPerBeat;
+        double distanceTraveled = beatsForEnemyTravel * secondsPerBeat * enemySpeed;
+        leftSpawnPoint = (float) (player.GetLeftHitPoint() - distanceTraveled);
+        rightSpawnPoint = (float) (distanceTraveled + player.GetRightHitPoint());
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = Color.blue;
+        Gizmos.DrawRay(new Vector3(leftSpawnPoint, 0, 0), Vector3.up * 5);
+        Gizmos.DrawRay(new Vector3(player.GetLeftHitPoint(), 0, 0), Vector3.up * 2);
+        Gizmos.color = Color.red;
+        Gizmos.DrawRay(new Vector3(rightSpawnPoint, 0, 0), Vector3.up * 5);
+        Gizmos.DrawRay(new Vector3(player.GetRightHitPoint(), 0, 0), Vector3.up * 2);
+    }
+
+    private void OnEnable()
+    {
+        TempoManager.OnBeat += HandleBeat;
+    }
+
+    private void OnDisable()
+    {
+        TempoManager.OnBeat -= HandleBeat;
     }
 
     // Update is called once per frame
     void Update()
     {
-        timeUntilNextSpawn -= Time.deltaTime;
-        if (timeUntilNextSpawn <= 0)
+
+    }
+
+    private void HandleBeat(int beatNum)
+    {
+        // TODO: Use enemy pooling for performance?
+        bool leftSpawn = Random.Range(0, 1f) <= spawnChance;
+        bool rightSpawn = Random.Range(0, 1f) <= spawnChance;
+        if (leftSpawn)
         {
-            // TODO: Use enemy pooling for performance?
-            bool leftSpawn = Random.Range(0, 1f) <= spawnChance;
-            bool rightSpawn = Random.Range(0, 1f) <= spawnChance;
-            if (leftSpawn)
-            {
-                AddNewEnemy(EnemyDirection.FromLeft);
-            }
-            if (rightSpawn)
-            {
-                AddNewEnemy(EnemyDirection.FromRight);
-            }
-            timeUntilNextSpawn = timeBetweenSpawns;
+            AddNewEnemy(EnemyDirection.FromLeft);
+        }
+        if (rightSpawn)
+        {
+            AddNewEnemy(EnemyDirection.FromRight);
         }
     }
 
@@ -77,7 +102,7 @@ public class EnemySpawner : MonoBehaviour
     private Enemy SpawnEnemy(bool isFromRight)
     {
         // TODO: What a hideous function this is
-        float xPos = (!isFromRight ? -spawnDistanceFromOrigin : spawnDistanceFromOrigin);
+        float xPos = (!isFromRight ? leftSpawnPoint : rightSpawnPoint);
         Vector3 spawnLocation = new Vector3(xPos, transform.position.y, 0);
         var newEnemyGameObject = Instantiate(GetRandomEnemyPrefab(), spawnLocation, Quaternion.identity, transform);
         Enemy newEnemy = newEnemyGameObject.GetComponent<Enemy>();

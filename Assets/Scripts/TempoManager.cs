@@ -4,20 +4,25 @@ using UnityEngine;
 [RequireComponent(typeof(AudioSource))]
 public class TempoManager : MonoBehaviour
 {
+    // Singleton
+    private static TempoManager instance;
+    public static TempoManager Instance { get { return instance; } }
+
+    // Tempo state
     [Range(30f, 200f)]
-    [SerializeField] private float tempoBPM = 100;
-    private float tempoBPS;
-    private float secondsPerBeat;
-    private float timeUntilBeat = 0f;
+    [SerializeField] private int tempoBPM = 100;
+    private double tempoBPS;
+    private double secondsPerBeat;
+    private double timeUntilBeat = 0;
     private int beatNum;
 
     // Events
     public static System.Action<int> OnBeat;
 
     // Properties
-    public float TempoBPM { get { return tempoBPM; } }
-    public float SecondsPerBeat { get { return secondsPerBeat; } }
-    public float BeatProgress { get { return (secondsPerBeat - timeUntilBeat) / secondsPerBeat; } } // [0f, 1f]
+    public int TempoBPM { get { return tempoBPM; } }
+    public double SecondsPerBeat { get { return secondsPerBeat; } }
+    public double BeatProgress { get { return (secondsPerBeat - timeUntilBeat) / secondsPerBeat; } } // [0f, 1f]
     public int BeatNum { get { return beatNum; } }
 
     // Metronome parameters
@@ -32,6 +37,14 @@ public class TempoManager : MonoBehaviour
 
     private void Awake()
     {
+        if (instance == null)
+        {
+            instance = this;
+        } else if (instance != this)
+        {
+            Destroy(this);
+        }
+
         audioSource = GetComponent<AudioSource>();
     }
 
@@ -45,10 +58,10 @@ public class TempoManager : MonoBehaviour
         metronomeIndicator.SetActive(false);
     }
 
-    public void SetTempo(float newBPM)
+    public void SetTempo(int newBPM)
     {
         tempoBPM = newBPM;
-        tempoBPS = tempoBPM / 60;
+        tempoBPS = tempoBPM / 60.0;
         secondsPerBeat = 1 / tempoBPS;
         timeUntilBeat = secondsPerBeat;
     }
