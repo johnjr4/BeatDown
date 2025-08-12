@@ -166,7 +166,7 @@ public class Player : MonoBehaviour
 
     public void Damage()
     {
-        Debug.Log("Player damaged!");
+        //Debug.Log("Player damaged!");
     }
 
     private void OnDrawGizmosSelected()
