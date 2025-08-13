@@ -20,8 +20,8 @@ public class Metronome : MonoBehaviour
     private int beatNum;
     // Control variables
     private bool isMetronomeOn = true;
-    //[SerializeField] private bool isAudioOn;
-    //[SerializeField] private bool isVisualOn;
+    [SerializeField] private bool isAudioOn;
+    [SerializeField] private bool isVisualOn;
 
     // Asynchronous queue of beat events, because they can't be handled on the audio thread in OnAudioFilterRead
     private ConcurrentQueue<BeatInfo> beatQueue = new ConcurrentQueue<BeatInfo>();
@@ -29,6 +29,9 @@ public class Metronome : MonoBehaviour
     // Sound elements
     private AudioSource audioSource;
     [SerializeField] private AudioClip beatSound;
+
+    // Visual elements
+    [SerializeField] private Blinker beatBlinker;
 
     private void Awake()
     {
@@ -55,8 +58,10 @@ public class Metronome : MonoBehaviour
 
     private void Beat(BeatInfo beatInfo)
     {
-        Debug.Log($"Beat {beatInfo.beatNum} -  dspTime: {beatInfo.dspTime} ... Handle time: {Time.time}");
-        audioSource.PlayOneShot(beatSound);
+        if (isAudioOn)
+            audioSource.PlayOneShot(beatSound);
+        if (isVisualOn)
+            beatBlinker.Blink();
     }
 
 
@@ -83,7 +88,7 @@ public class Metronome : MonoBehaviour
                 nextTick += samplesPerTick;
                 beatNum++;
                 beatIndex = (beatNum % signatureHi) + 1;
-                Debug.Log("Tick: " + beatIndex + "/" + signatureHi);
+                //Debug.Log("Tick: " + beatIndex + "/" + signatureHi);
                 // Queue beat event
                 beatQueue.Enqueue(new BeatInfo(AudioSettings.dspTime, beatNum));
             }
