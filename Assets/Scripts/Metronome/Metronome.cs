@@ -7,17 +7,19 @@ using UnityEngine.Audio;
 public class Metronome : MonoBehaviour
 {
     // Set the bpm
-    [SerializeField] private double bpm = 140.0F;
+    [SerializeField] private int bpm = 120;
     // Sets the time signature
     [SerializeField] private int signatureHi = 4;
     [SerializeField] private int signatureLo = 4;
-    // Sample that next tick starts on
-    private double nextTick = 0.0F;
+    // Sample that next beat starts on
+    private double nextBeatSampleIdx = 0.0F;
     private double sampleRate = 0.0F;
     // Index of current beat in range [1, signatureHi]
-    private int beatIndex = 0; // start at 0 because we always increment first
+    private int beatIndex;
     // Number of current beat in range [1, inf)
     private int beatNum;
+    private double currSampleNum;
+    private double samplesPerBeat;
     // Control variables
     private bool isMetronomeOn = true;
     [SerializeField] private bool isAudioOn;
@@ -40,11 +42,8 @@ public class Metronome : MonoBehaviour
 
     void Start()
     {
-        beatIndex = signatureHi;
-        double startTick = AudioSettings.dspTime;
         sampleRate = AudioSettings.outputSampleRate;
-        nextTick = startTick * sampleRate;
-        isMetronomeOn = true;
+        StartMetronome();
     }
 
     private void Update()
@@ -65,32 +64,69 @@ public class Metronome : MonoBehaviour
     }
 
 
+    public void StartMetronome()
+    {
+        beatNum = 1;
+        double startBeatSampleIdx = AudioSettings.dspTime;
+        // "Next" (i.e., first) beat should be immediate
+        nextBeatSampleIdx = startBeatSampleIdx * sampleRate;
+        ChangeTempo(bpm);
+        isMetronomeOn = true;
+    }
+
+    public void StopMetronome()
+    {
+        isMetronomeOn = false;
+    }
+
+    public void ChangeTempo(int newBpm)
+    {
+        isMetronomeOn = false;
+        bpm = newBpm;
+        // Determine sample info
+        samplesPerBeat = sampleRate * 60.0F / bpm * 4.0F / signatureLo;
+        isMetronomeOn = true;
+    }
+
+    public void IncreaseBpmBy(int amtToIncrease)
+    {
+        ChangeTempo(bpm + amtToIncrease);
+    }
+
+    public void DecreaseBpmBy(int amtToDecrease)
+    {
+        ChangeTempo(bpm - amtToDecrease);
+    }
+
+    private void OnValidate()
+    {
+        ChangeTempo(bpm);
+    }
 
     void OnAudioFilterRead(float[] data, int channels)
     {
         if (!isMetronomeOn)
             return;
 
-        // Determine sample info
-        double samplesPerTick = sampleRate * 60.0F / bpm * 4.0F / signatureLo;
-        double sample = AudioSettings.dspTime * sampleRate;
+        // Audio buffer size
         int dataLen = data.Length / channels;
         int n = 0;
 
+        currSampleNum = AudioSettings.dspTime * sampleRate;
 
         while (n < dataLen)
         {
             // Trigger beat
             // TODO: Why is it while not if?
-            while (sample + n >= nextTick)
+            while (currSampleNum + n >= nextBeatSampleIdx)
             {
-                // Relevant beat data
-                nextTick += samplesPerTick;
+                // Queue beat event
+                //Debug.Log("Tick: " + beatIndex + "/" + signatureHi);
+                beatQueue.Enqueue(new BeatInfo(AudioSettings.dspTime, beatNum));
+                // Increment relavent beat data
+                nextBeatSampleIdx += samplesPerBeat;
                 beatNum++;
                 beatIndex = (beatNum % signatureHi) + 1;
-                //Debug.Log("Tick: " + beatIndex + "/" + signatureHi);
-                // Queue beat event
-                beatQueue.Enqueue(new BeatInfo(AudioSettings.dspTime, beatNum));
             }
 
             n++;
