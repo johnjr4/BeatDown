@@ -122,7 +122,8 @@ public class Metronome : MonoBehaviour
             {
                 // Queue beat event
                 //Debug.Log("Tick: " + beatIndex + "/" + signatureHi);
-                beatQueue.Enqueue(new BeatInfo(AudioSettings.dspTime, beatNum));
+                double scheduledDspTime = AudioSettings.dspTime + (n / sampleRate);
+                beatQueue.Enqueue(new BeatInfo(AudioSettings.dspTime , beatNum));
                 // Increment relavent beat data
                 nextBeatSampleIdx += samplesPerBeat;
                 beatNum++;
