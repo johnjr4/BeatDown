@@ -155,7 +155,7 @@ public class Metronome : MonoBehaviour
         bpm = newBpm;
         // Calculate persistent info
         samplesPerBeat = sampleRate * 60.0F / bpm * 4.0F / signatureLo;
-        SecondsPerBeat = (1 / bpm) * 60.0f;
+        SecondsPerBeat = (1.0 / bpm) * 60.0f;
         
         isMetronomeOn = initialMetronomeState;
     }
