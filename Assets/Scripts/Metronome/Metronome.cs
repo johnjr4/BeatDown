@@ -25,7 +25,7 @@ public class Metronome : MonoBehaviour
     private double currSampleNum;
     private double samplesPerBeat;
     // Control variables
-    private bool isMetronomeOn = true;
+    private bool isMetronomeOn = false;
     [SerializeField] private bool isAudioOn;
     [SerializeField] private bool isVisualOn;
 
@@ -36,21 +36,24 @@ public class Metronome : MonoBehaviour
     // Sound elements
     private AudioSource audioSource;
     [SerializeField] private AudioClip beatSound;
+    private NativeArray<float> beatSoundData;
+    private int beatSoundIndex = 0;
+    private bool isCurrentlyPlayingSound = false;
 
     // Visual elements
     [SerializeField] private Blinker beatBlinker;
-    [SerializeField] private Blinker debugBlinker;
+    //[SerializeField] private Blinker debugBlinker;
 
     private void Awake()
     {
+        StopMetronome();
         audioSource = GetComponent<AudioSource>();
     }
 
     void Start()
     {
-        timeZeroReference = Time.time;
-        dspTimeZeroReference = AudioSettings.dspTime;
         sampleRate = AudioSettings.outputSampleRate;
+
         StartMetronome();
     }
 
@@ -59,7 +62,7 @@ public class Metronome : MonoBehaviour
         // Handle beat events on main thread
         while (beatQueue.TryDequeue(out BeatInfo beatInfo))
         {
-            debugBlinker.BlinkNum(beatInfo.beatNum);
+            //debugBlinker.BlinkNum(beatInfo.beatNum);
             gameBeatQueue.Enqueue(new GameBeat(beatInfo, dspTimeZeroReference, timeZeroReference));
         }
         while (gameBeatQueue.Count > 0)
@@ -78,8 +81,6 @@ public class Metronome : MonoBehaviour
 
     private void Beat(GameBeat gameBeat)
     {
-        if (isAudioOn)
-            audioSource.PlayOneShot(beatSound);
         if (isVisualOn)
             beatBlinker.BlinkNum(gameBeat.beatInfo.beatNum);
     }
@@ -87,17 +88,38 @@ public class Metronome : MonoBehaviour
 
     public void StartMetronome()
     {
+        // Initialize time references variables
+        timeZeroReference = Time.time;
+        dspTimeZeroReference = AudioSettings.dspTime;
+
+        // Initialize audio data
+        int numSamples = beatSound.samples * beatSound.channels;
+        beatSoundData = new NativeArray<float>(numSamples, Allocator.Persistent);
+        beatSound.GetData(beatSoundData, 0);
+
+        // Beat val
         beatNum = 1;
+
+        // Calculate when next beat is
         double startBeatSampleIdx = AudioSettings.dspTime;
-        // "Next" (i.e., first) beat should be immediate
-        nextBeatSampleIdx = startBeatSampleIdx * sampleRate;
+        nextBeatSampleIdx = startBeatSampleIdx * sampleRate; // "Next" (i.e., first) beat should be immediate
+
+        // Initialize tempo
         ChangeTempo(bpm);
+
+        // Enable metronome
         isMetronomeOn = true;
     }
 
     public void StopMetronome()
     {
         isMetronomeOn = false;
+        beatSoundData.Dispose();
+    }
+
+    private void OnDestroy()
+    {
+        StopMetronome();
     }
 
     public void ChangeTempo(int newBpm)
@@ -141,14 +163,35 @@ public class Metronome : MonoBehaviour
             // TODO: Why is it while not if?
             while (currSampleNum + n >= nextBeatSampleIdx)
             {
-                // Queue beat event
                 //Debug.Log("Tick: " + beatIndex + "/" + signatureHi);
+
+                // Fill buffer with audio
+                if (isAudioOn)
+                {
+                    isCurrentlyPlayingSound = true;
+                }
+
+                // Queue beat event
                 double scheduledDspTime = AudioSettings.dspTime + (n / sampleRate);
                 beatQueue.Enqueue(new BeatInfo(AudioSettings.dspTime, beatNum, beatIndex));
                 // Increment relavent beat data
                 nextBeatSampleIdx += samplesPerBeat;
                 beatNum++;
                 beatIndex = (beatNum % signatureHi) + 1;
+            }
+
+            if (isCurrentlyPlayingSound)
+            {
+                for (int j = 0; j < channels; j++)
+                {
+                    data[n * channels + j] = beatSoundData[beatSoundIndex];
+                }
+                beatSoundIndex++;
+                if (beatSoundIndex >= beatSoundData.Length)
+                {
+                    beatSoundIndex = 0;
+                    isCurrentlyPlayingSound = false;
+                }
             }
 
             n++;

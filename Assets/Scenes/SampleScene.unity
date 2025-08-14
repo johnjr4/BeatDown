@@ -769,9 +769,8 @@ MonoBehaviour:
   signatureLo: 4
   isAudioOn: 1
   isVisualOn: 1
-  beatSound: {fileID: 8300000, guid: 03e1b419587de884ba8e68ea3384aea6, type: 3}
+  beatSound: {fileID: 8300000, guid: c73bb4032a9e86c40b4dba1e7e213129, type: 3}
   beatBlinker: {fileID: 1360822396}
-  debugBlinker: {fileID: 1503193022}
 --- !u!1 &286225873
 GameObject:
   m_ObjectHideFlags: 0
@@ -2505,7 +2504,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &1503193022
 MonoBehaviour:
   m_ObjectHideFlags: 0
