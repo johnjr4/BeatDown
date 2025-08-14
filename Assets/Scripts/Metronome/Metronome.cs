@@ -39,10 +39,15 @@ public class Metronome : MonoBehaviour
     private Queue<GameBeat> gameBeatQueue = new Queue<GameBeat>();
 
     // Sound elements
+    private AudioSource audioSource;
     [SerializeField] private AudioClip beatSound;
     private NativeArray<float> beatSoundData;
     private int beatSoundIndex = 0;
-    private bool isCurrentlyPlayingSound = false;
+    private bool isCurrentlyWritingSound = false;
+    private float outputLatency;
+    // The calculated latency helps a lot but it still seems to lag a bit behind, so this helps
+    [Range(0f, 30e-3f)]
+    [SerializeField] private float extraAudioLatency = 10e-3f;
 
     // Visual elements
     [SerializeField] private Blinker beatBlinker;
@@ -72,11 +77,19 @@ public class Metronome : MonoBehaviour
         {
             Destroy(this);
         }
+
+        audioSource = GetComponent<AudioSource>();
     }
 
     void Start()
     {
         sampleRate = AudioSettings.outputSampleRate;
+
+        AudioSettings.GetDSPBufferSize(out int bufferSize, out int numBuffers);
+        outputLatency = (bufferSize * numBuffers) / (float) AudioSettings.outputSampleRate + extraAudioLatency;
+
+        print($"SampleRate: {sampleRate}");
+        print($"Output latency: {outputLatency * 1000}ms");
 
         // Can't start metronome by default because it gets out of sync. Assuming it's startup problem
     }
@@ -86,8 +99,8 @@ public class Metronome : MonoBehaviour
         // Handle beat events on main thread
         while (beatQueue.TryDequeue(out BeatInfo beatInfo))
         {
-            //debugBlinker.BlinkNum(beatInfo.beatNum);
-            gameBeatQueue.Enqueue(new GameBeat(beatInfo, dspTimeZeroReference, timeZeroReference));
+            // Queue a *delayed* GameBeat based on the calculated output latency
+            gameBeatQueue.Enqueue(new GameBeat(beatInfo, dspTimeZeroReference, timeZeroReference, outputLatency));
         }
         while (gameBeatQueue.Count > 0)
         {
@@ -105,6 +118,7 @@ public class Metronome : MonoBehaviour
 
     private void Beat(GameBeat gameBeat)
     {
+        //Debug.Log($"GameBeat {gameBeat.beatInfo.beatNum} at {gameBeat.gameTime} (diff of {gameBeat.gameTime - timeZeroReference} from ref) (diff of {(Time.time - gameBeat.gameTime) * 1000}ms from real time)");
         OnGameBeat?.Invoke(gameBeat);
         if (isVisualOn)
             beatBlinker.BlinkNum(gameBeat.beatInfo.beatNum);
@@ -183,6 +197,7 @@ public class Metronome : MonoBehaviour
 
         // Audio buffer size
         int dataLen = data.Length / channels;
+        // Sample index, not data index, since `data` lays channel samples consecutively (i.e., [0L, 0R, 1L, 1R, ...)
         int n = 0;
 
         currSampleNum = AudioSettings.dspTime * sampleRate;
@@ -198,19 +213,21 @@ public class Metronome : MonoBehaviour
                 // Fill buffer with audio
                 if (isAudioOn)
                 {
-                    isCurrentlyPlayingSound = true;
+                    isCurrentlyWritingSound = true;
                 }
 
                 // Queue beat event
                 double scheduledDspTime = AudioSettings.dspTime + (n / sampleRate);
-                beatQueue.Enqueue(new BeatInfo(AudioSettings.dspTime, beatNum, beatIndex));
+                //Debug.Log($"Audio Beat {beatNum} at {scheduledDspTime} (diff of {scheduledDspTime - dspTimeZeroReference} from ref)");
+                
+                beatQueue.Enqueue(new BeatInfo(scheduledDspTime, beatNum, beatIndex));
                 // Increment relavent beat data
                 nextBeatSampleIdx += samplesPerBeat;
                 beatNum++;
                 beatIndex = (beatNum % signatureHi) + 1;
             }
 
-            if (isCurrentlyPlayingSound)
+            if (isCurrentlyWritingSound)
             {
                 for (int j = 0; j < channels; j++)
                 {
@@ -220,7 +237,7 @@ public class Metronome : MonoBehaviour
                 if (beatSoundIndex >= beatSoundData.Length)
                 {
                     beatSoundIndex = 0;
-                    isCurrentlyPlayingSound = false;
+                    isCurrentlyWritingSound = false;
                 }
             }
 

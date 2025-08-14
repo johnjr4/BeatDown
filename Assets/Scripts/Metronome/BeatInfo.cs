@@ -17,9 +17,11 @@ public struct GameBeat
 {
     public BeatInfo beatInfo;
     public float gameTime;
-    public GameBeat(BeatInfo beatInfo, double referenceDsp, float referenceTime)
+    public float unbufferedGameTime;
+    public GameBeat(BeatInfo beatInfo, double referenceDsp, float referenceTime, float bufferLatency)
     {
         this.beatInfo = beatInfo;
-        gameTime = (float)(beatInfo.dspTime - referenceDsp) + referenceTime;
+        unbufferedGameTime = (float)(beatInfo.dspTime - referenceDsp) + referenceTime;
+        gameTime = unbufferedGameTime + bufferLatency;
     }
 }
