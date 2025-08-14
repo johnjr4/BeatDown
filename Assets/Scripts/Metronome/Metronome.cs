@@ -1,11 +1,15 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Audio;
 
 public class Metronome : MonoBehaviour
 {
+    private float timeZeroReference;
+    private double dspTimeZeroReference;
+
     // Set the bpm
     [SerializeField] private int bpm = 120;
     // Sets the time signature
@@ -27,6 +31,7 @@ public class Metronome : MonoBehaviour
 
     // Asynchronous queue of beat events, because they can't be handled on the audio thread in OnAudioFilterRead
     private ConcurrentQueue<BeatInfo> beatQueue = new ConcurrentQueue<BeatInfo>();
+    private Queue<GameBeat> gameBeatQueue = new Queue<GameBeat>();
 
     // Sound elements
     private AudioSource audioSource;
@@ -34,6 +39,7 @@ public class Metronome : MonoBehaviour
 
     // Visual elements
     [SerializeField] private Blinker beatBlinker;
+    [SerializeField] private Blinker debugBlinker;
 
     private void Awake()
     {
@@ -42,6 +48,8 @@ public class Metronome : MonoBehaviour
 
     void Start()
     {
+        timeZeroReference = Time.time;
+        dspTimeZeroReference = AudioSettings.dspTime;
         sampleRate = AudioSettings.outputSampleRate;
         StartMetronome();
     }
@@ -51,16 +59,29 @@ public class Metronome : MonoBehaviour
         // Handle beat events on main thread
         while (beatQueue.TryDequeue(out BeatInfo beatInfo))
         {
-            Beat(beatInfo);
+            debugBlinker.BlinkNum(beatInfo.beatNum);
+            gameBeatQueue.Enqueue(new GameBeat(beatInfo, dspTimeZeroReference, timeZeroReference));
+        }
+        while (gameBeatQueue.Count > 0)
+        {
+            GameBeat gameBeat = gameBeatQueue.Peek();
+            if (Time.time > gameBeat.gameTime)
+            {
+                Beat(gameBeat);
+                gameBeatQueue.Dequeue();
+            } else
+            {
+                break;
+            }
         }
     }
 
-    private void Beat(BeatInfo beatInfo)
+    private void Beat(GameBeat gameBeat)
     {
         if (isAudioOn)
             audioSource.PlayOneShot(beatSound);
         if (isVisualOn)
-            beatBlinker.Blink();
+            beatBlinker.BlinkNum(gameBeat.beatInfo.beatNum);
     }
 
 
@@ -123,7 +144,7 @@ public class Metronome : MonoBehaviour
                 // Queue beat event
                 //Debug.Log("Tick: " + beatIndex + "/" + signatureHi);
                 double scheduledDspTime = AudioSettings.dspTime + (n / sampleRate);
-                beatQueue.Enqueue(new BeatInfo(AudioSettings.dspTime , beatNum));
+                beatQueue.Enqueue(new BeatInfo(AudioSettings.dspTime, beatNum, beatIndex));
                 // Increment relavent beat data
                 nextBeatSampleIdx += samplesPerBeat;
                 beatNum++;
