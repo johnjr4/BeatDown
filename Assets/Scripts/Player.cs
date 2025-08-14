@@ -53,8 +53,8 @@ public class Player : MonoBehaviour
         rightMarker.position = new Vector2((rightBox.x + rightBox.y) / 2, rightMarker.position.y);
         if (enablePerfectHits)
         {
-            TempoManager.OnBeat += (r) => AttackDirection(false, AttackType.Hit);
-            TempoManager.OnBeat += (r) => AttackDirection(true, AttackType.Hit);
+            Metronome.OnGameBeat += (r) => AttackDirection(false, AttackType.Hit);
+            Metronome.OnGameBeat += (r) => AttackDirection(true, AttackType.Hit);
         }
     }
 

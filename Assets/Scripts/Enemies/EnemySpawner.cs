@@ -32,7 +32,7 @@ public class EnemySpawner : MonoBehaviour
     void Start()
     {
         // Cover exactly 1 beat for enemies to get there
-        double secondsPerBeat = TempoManager.Instance.SecondsPerBeat;
+        double secondsPerBeat = Metronome.Instance.SecondsPerBeat;
         double distanceTraveled = beatsForEnemyTravel * secondsPerBeat * enemySpeed;
         leftSpawnPoint = (float) (player.GetLeftHitPoint() - distanceTraveled);
         rightSpawnPoint = (float) (distanceTraveled + player.GetRightHitPoint());
@@ -50,12 +50,12 @@ public class EnemySpawner : MonoBehaviour
 
     private void OnEnable()
     {
-        TempoManager.OnBeat += HandleBeat;
+        Metronome.OnGameBeat += HandleBeat;
     }
 
     private void OnDisable()
     {
-        TempoManager.OnBeat -= HandleBeat;
+        Metronome.OnGameBeat -= HandleBeat;
     }
 
     // Update is called once per frame
@@ -64,7 +64,7 @@ public class EnemySpawner : MonoBehaviour
 
     }
 
-    private void HandleBeat(int beatNum)
+    private void HandleBeat(GameBeat gameBeat)
     {
         // TODO: Use enemy pooling for performance?
         bool leftSpawn = Random.Range(0, 1f) <= spawnChance;

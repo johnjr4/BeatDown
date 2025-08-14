@@ -7,12 +7,16 @@ using UnityEngine.Audio;
 
 public class Metronome : MonoBehaviour
 {
+    // Singleton
+    private static Metronome instance;
+    public static Metronome Instance { get { return instance; } }
+
+    // Time References
     private float timeZeroReference;
     private double dspTimeZeroReference;
 
-    // Set the bpm
+    // Tempo and time signature
     [SerializeField] private int bpm = 120;
-    // Sets the time signature
     [SerializeField] private int signatureHi = 4;
     [SerializeField] private int signatureLo = 4;
     // Sample that next beat starts on
@@ -22,6 +26,7 @@ public class Metronome : MonoBehaviour
     private int beatIndex;
     // Number of current beat in range [1, inf)
     private int beatNum;
+    // Sample that dspTime indicates when OnAudioFilterRead is called
     private double currSampleNum;
     private double samplesPerBeat;
     // Control variables
@@ -44,11 +49,27 @@ public class Metronome : MonoBehaviour
     [SerializeField] private Blinker beatBlinker;
     //[SerializeField] private Blinker debugBlinker;
 
+    // Public properties and events
     public static event System.Action<GameBeat> OnGameBeat;
+
+    public int Bpm { get { return bpm; } }
+    public double SecondsPerBeat { get; private set; }
+    public int BeatNum { get { return beatNum; } }
+    public int BeatIndex { get { return beatIndex; } }
 
     private void Awake()
     {
         StopMetronome();
+
+        if (instance == null)
+        {
+            instance = this;
+        }
+        else if (instance != this)
+        {
+            Destroy(this);
+        }
+
         audioSource = GetComponent<AudioSource>();
     }
 
@@ -127,11 +148,16 @@ public class Metronome : MonoBehaviour
 
     public void ChangeTempo(int newBpm)
     {
+        bool initialMetronomeState = isMetronomeOn;
+
         isMetronomeOn = false;
+        
         bpm = newBpm;
-        // Determine sample info
+        // Calculate persistent info
         samplesPerBeat = sampleRate * 60.0F / bpm * 4.0F / signatureLo;
-        isMetronomeOn = true;
+        SecondsPerBeat = (1 / bpm) * 60.0f;
+        
+        isMetronomeOn = initialMetronomeState;
     }
 
     public void IncreaseBpmBy(int amtToIncrease)
