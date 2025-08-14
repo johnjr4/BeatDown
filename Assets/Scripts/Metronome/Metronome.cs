@@ -39,7 +39,6 @@ public class Metronome : MonoBehaviour
     private Queue<GameBeat> gameBeatQueue = new Queue<GameBeat>();
 
     // Sound elements
-    private AudioSource audioSource;
     [SerializeField] private AudioClip beatSound;
     private NativeArray<float> beatSoundData;
     private int beatSoundIndex = 0;
@@ -51,11 +50,14 @@ public class Metronome : MonoBehaviour
 
     // Public properties and events
     public static event System.Action<GameBeat> OnGameBeat;
+    public static event System.Action OnMetronomeStart;
+    public static event System.Action OnMetronomeStop;
 
     public int Bpm { get { return bpm; } }
     public double SecondsPerBeat { get; private set; }
     public int BeatNum { get { return beatNum; } }
     public int BeatIndex { get { return beatIndex; } }
+    public bool IsMetronomeOn { get { return isMetronomeOn; } }
 
     private void Awake()
     {
@@ -69,15 +71,13 @@ public class Metronome : MonoBehaviour
         {
             Destroy(this);
         }
-
-        audioSource = GetComponent<AudioSource>();
     }
 
     void Start()
     {
         sampleRate = AudioSettings.outputSampleRate;
 
-        StartMetronome();
+        // Can't start metronome by default because it gets out of sync. Assuming it's startup problem
     }
 
     private void Update()
@@ -133,12 +133,15 @@ public class Metronome : MonoBehaviour
 
         // Enable metronome
         isMetronomeOn = true;
+
+        OnMetronomeStart?.Invoke();
     }
 
     public void StopMetronome()
     {
         isMetronomeOn = false;
         beatSoundData.Dispose();
+        OnMetronomeStop?.Invoke();
     }
 
     private void OnDestroy()
