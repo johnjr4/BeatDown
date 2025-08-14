@@ -52,6 +52,7 @@ public class Metronome : MonoBehaviour
     public static event System.Action<GameBeat> OnGameBeat;
     public static event System.Action OnMetronomeStart;
     public static event System.Action OnMetronomeStop;
+    public static event System.Action<int> OnTempoChange;
 
     public int Bpm { get { return bpm; } }
     public double SecondsPerBeat { get; private set; }
@@ -159,7 +160,9 @@ public class Metronome : MonoBehaviour
         // Calculate persistent info
         samplesPerBeat = sampleRate * 60.0F / bpm * 4.0F / signatureLo;
         SecondsPerBeat = (1.0 / bpm) * 60.0f;
-        
+
+        OnTempoChange?.Invoke(newBpm);
+
         isMetronomeOn = initialMetronomeState;
     }
 
@@ -171,11 +174,6 @@ public class Metronome : MonoBehaviour
     public void DecreaseBpmBy(int amtToDecrease)
     {
         ChangeTempo(bpm - amtToDecrease);
-    }
-
-    private void OnValidate()
-    {
-        ChangeTempo(bpm);
     }
 
     void OnAudioFilterRead(float[] data, int channels)
