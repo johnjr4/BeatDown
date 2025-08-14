@@ -44,6 +44,8 @@ public class Metronome : MonoBehaviour
     [SerializeField] private Blinker beatBlinker;
     //[SerializeField] private Blinker debugBlinker;
 
+    public static event System.Action<GameBeat> OnGameBeat;
+
     private void Awake()
     {
         StopMetronome();
@@ -81,6 +83,7 @@ public class Metronome : MonoBehaviour
 
     private void Beat(GameBeat gameBeat)
     {
+        OnGameBeat?.Invoke(gameBeat);
         if (isVisualOn)
             beatBlinker.BlinkNum(gameBeat.beatInfo.beatNum);
     }
