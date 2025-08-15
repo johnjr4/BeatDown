@@ -43,6 +43,7 @@ public class EnemySpawner : MonoBehaviour
         Metronome.OnGameBeat += HandleBeat;
         Metronome.OnMetronomeStart += HandleStart;
         Metronome.OnTempoChange += SetSpawnpointsFromBpm;
+        GameManager.OnDifficultyChange += HandleSetDifficulty;
     }
 
     private void OnDisable()
@@ -50,11 +51,18 @@ public class EnemySpawner : MonoBehaviour
         Metronome.OnGameBeat -= HandleBeat;
         Metronome.OnMetronomeStart -= HandleStart;
         Metronome.OnTempoChange += SetSpawnpointsFromBpm;
+        GameManager.OnDifficultyChange -= HandleSetDifficulty;
     }
 
     private void HandleStart()
     {
         SetSpawnpointsFromBpm(Metronome.Instance.Bpm);
+    }
+
+    private void HandleSetDifficulty(DifficultySetting difficultySetting)
+    {
+        spawnChance = difficultySetting.SpawnChance;
+        enemySpeed = difficultySetting.EnemySpeed;
     }
 
     private void SetSpawnpointsFromBpm(int newBpm)

@@ -94,6 +94,16 @@ public class Metronome : MonoBehaviour
         // Can't start metronome by default because it gets out of sync. Assuming it's startup problem
     }
 
+    private void OnEnable()
+    {
+        GameManager.OnDifficultyChange += ChangeDifficulty;
+    }
+
+    private void OnDisable()
+    {
+        GameManager.OnDifficultyChange -= ChangeDifficulty;
+    }
+
     private void Update()
     {
         // Handle beat events on main thread
@@ -162,6 +172,11 @@ public class Metronome : MonoBehaviour
     private void OnDestroy()
     {
         StopMetronome();
+    }
+
+    private void ChangeDifficulty(DifficultySetting difficulty)
+    {
+        ChangeTempo(difficulty.Bpm);
     }
 
     public void ChangeTempo(int newBpm)
