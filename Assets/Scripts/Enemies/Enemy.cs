@@ -43,7 +43,7 @@ abstract public class Enemy : MonoBehaviour
         spawnPoint = transform.position.x;
         targetHitPoint = direction == EnemyDirection.FromLeft ? player.GetLeftHitPoint() : player.GetRightHitPoint();
         targetTime = spawnTime + numBeatsToTravel * (float) Metronome.Instance.SecondsPerBeat;
-        Debug.Log($"Initialized targetTime {targetTime}");
+        //Debug.Log($"Initialized targetTime {targetTime}");
         //timeToTravel = numBeatsToTravel * (float) Metronome.Instance.SecondsPerBeat;
     }
 
@@ -64,7 +64,7 @@ abstract public class Enemy : MonoBehaviour
         float t = (Time.time - spawnTime) / (targetTime - spawnTime);
         if (!reachedTarget && t >= 1) 
         {
-            Debug.Log($"Reached target time {targetTime} at actual time {Time.time}");
+            //Debug.Log($"Reached target time {targetTime} at actual time {Time.time}");
             reachedTarget = true;
         }
         return UnclampedLerp(spawnPoint, targetHitPoint, t);
@@ -105,7 +105,7 @@ abstract public class Enemy : MonoBehaviour
     {
         enemySpawner.DestroyEnemy(this);
         // TODO: animate cool death that looks different for different enemies
-        Debug.Log($"Destroyed at time {Time.time}, difference of {Time.time - targetTime} from target");
+        //Debug.Log($"Destroyed at time {Time.time}, difference of {Time.time - targetTime} from target");
     }
 
     public void Miss(AttackType type)
