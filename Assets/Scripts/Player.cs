@@ -91,12 +91,12 @@ public class Player : MonoBehaviour
         {
             if (IsInHitbox(enemy.XPos, isRightAttack))
             {
-                Debug.Log($"Enemy was {Mathf.Abs(enemy.XPos - (isRightAttack ? GetRightHitPoint() : GetLeftHitPoint()))} from perfect hit point");
+                //Debug.Log($"Enemy was {Mathf.Abs(enemy.XPos - (isRightAttack ? GetRightHitPoint() : GetLeftHitPoint()))} from perfect hit point");
                 enemy.Attack(type);
             }
             else if (IsInMissbox(enemy.XPos, isRightAttack))
             {
-                Debug.Log($"Missed enemy was {Mathf.Abs(enemy.XPos - (isRightAttack ? GetRightHitPoint() : GetLeftHitPoint()))} from perfect hit point");
+                //Debug.Log($"Missed enemy was {Mathf.Abs(enemy.XPos - (isRightAttack ? GetRightHitPoint() : GetLeftHitPoint()))} from perfect hit point");
                 enemy.Miss(type);
             }
         }

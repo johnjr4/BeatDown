@@ -28,16 +28,6 @@ public class EnemySpawner : MonoBehaviour
     [Header("References")]
     [SerializeField] private Player player;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        // Cover exactly 1 beat for enemies to get there
-        double secondsPerBeat = Metronome.Instance.SecondsPerBeat;
-        double distanceTraveled = beatsForEnemyTravel * secondsPerBeat * enemySpeed;
-        leftSpawnPoint = (float) (player.GetLeftHitPoint() - distanceTraveled);
-        rightSpawnPoint = (float) (distanceTraveled + player.GetRightHitPoint());
-    }
-
     private void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.blue;
@@ -51,17 +41,28 @@ public class EnemySpawner : MonoBehaviour
     private void OnEnable()
     {
         Metronome.OnGameBeat += HandleBeat;
+        Metronome.OnMetronomeStart += HandleStart;
+        Metronome.OnTempoChange += SetSpawnpointsFromBpm;
     }
 
     private void OnDisable()
     {
         Metronome.OnGameBeat -= HandleBeat;
+        Metronome.OnMetronomeStart -= HandleStart;
+        Metronome.OnTempoChange += SetSpawnpointsFromBpm;
     }
 
-    // Update is called once per frame
-    void Update()
+    private void HandleStart()
     {
+        SetSpawnpointsFromBpm(Metronome.Instance.Bpm);
+    }
 
+    private void SetSpawnpointsFromBpm(int newBpm)
+    {
+        // Cover exactly beatsForEnemyTravel beat for enemies to get there
+        double distanceToTravel = beatsForEnemyTravel * Metronome.Instance.SecondsPerBeat * enemySpeed;
+        leftSpawnPoint = (float)(player.GetLeftHitPoint() - distanceToTravel);
+        rightSpawnPoint = (float)(distanceToTravel + player.GetRightHitPoint());
     }
 
     private void HandleBeat(GameBeat gameBeat)
@@ -71,15 +72,15 @@ public class EnemySpawner : MonoBehaviour
         bool rightSpawn = Random.Range(0, 1f) <= spawnChance;
         if (leftSpawn)
         {
-            AddNewEnemy(EnemyDirection.FromLeft);
+            AddNewEnemy(EnemyDirection.FromLeft, gameBeat);
         }
         if (rightSpawn)
         {
-            AddNewEnemy(EnemyDirection.FromRight);
+            AddNewEnemy(EnemyDirection.FromRight, gameBeat);
         }
     }
 
-    private void AddNewEnemy(EnemyDirection direction)
+    private void AddNewEnemy(EnemyDirection direction, GameBeat gameBeat)
     {
         bool isFromRight = (direction == EnemyDirection.FromRight);
         Enemy newEnemy = SpawnEnemy(isFromRight);
@@ -88,7 +89,7 @@ public class EnemySpawner : MonoBehaviour
             Debug.LogWarning("newEnemy is null, aborting addition to queue");
         }
         // TODO: calculate the actual correct speed
-        newEnemy.Initialize(this, player, direction, enemySpeed);
+        newEnemy.Initialize(this, player, direction, gameBeat.gameTime, beatsForEnemyTravel);
         var relevantQueue = (isFromRight ? rightEnemies : leftEnemies);
         relevantQueue.Enqueue(newEnemy);
     }
@@ -121,6 +122,7 @@ public class EnemySpawner : MonoBehaviour
         return relevantQueue.Peek();
     }
 
+    // TODO: The "get closest" thing is jank. Just make it a list of enemies
     public void DestroyEnemy(Enemy toDestroy)
     {
         // TODO: enemy pooling

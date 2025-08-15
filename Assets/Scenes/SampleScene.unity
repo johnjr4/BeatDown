@@ -764,12 +764,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 966e78861bb80694e9ec25d990974e2e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bpm: 140
+  bpm: 120
   signatureHi: 4
   signatureLo: 4
   isAudioOn: 1
   isVisualOn: 1
   beatSound: {fileID: 8300000, guid: c73bb4032a9e86c40b4dba1e7e213129, type: 3}
+  extraAudioLatency: 0.01
   beatBlinker: {fileID: 1360822396}
 --- !u!1 &286225873
 GameObject:
