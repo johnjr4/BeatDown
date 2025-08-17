@@ -2416,7 +2416,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6acac7b9f98220947b655a5808e64619, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  missboxOffset: 1.25
+  missboxOffset: 1.65
   missboxSize: 2.9
   hitboxPercentage: 0.295
   spriteAnimtor: {fileID: 87881619}
@@ -2470,7 +2470,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 0.8739641, y: 1}
+  m_Size: {x: 1.04674, y: 1}
   m_EdgeRadius: 0
 --- !u!1 &913907650
 GameObject:
