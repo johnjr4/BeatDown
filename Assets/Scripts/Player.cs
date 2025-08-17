@@ -13,6 +13,8 @@ public class Player : MonoBehaviour
 
     // Internal references
     private BoxCollider2D hurtbox;
+    [SerializeField] private Animator spriteAnimtor;
+    private string beatTriggerName = "Beat";
 
     // External references
     [SerializeField] EnemySpawner enemySpawner;
@@ -56,6 +58,23 @@ public class Player : MonoBehaviour
             Metronome.OnGameBeat += (r) => AttackDirection(false, AttackType.Hit);
             Metronome.OnGameBeat += (r) => AttackDirection(true, AttackType.Hit);
         }
+    }
+
+    private void OnEnable()
+    {
+        Metronome.OnGameBeat += HandleGameBeat;
+    }
+
+    private void OnDisable()
+    {
+        Metronome.OnGameBeat -= HandleGameBeat;
+    }
+
+    private void HandleGameBeat(GameBeat gameBeat)
+    {
+        spriteAnimtor.SetTrigger(beatTriggerName);
+        Debug.Log("Animator trigger set");
+        //spriteAnimtor.ResetTrigger(beatTriggerName);
     }
 
     // Update is called once per frame
