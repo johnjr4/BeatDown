@@ -15,6 +15,9 @@ public class Player : MonoBehaviour
     private BoxCollider2D hurtbox;
     [SerializeField] private Animator spriteAnimtor;
     private string beatTriggerName = "Beat";
+    [SerializeField] private Animator rightArmAnimator;
+    [SerializeField] private Animator leftArmAnimator;
+    private string armDownBoolName = "ArmDown";
 
     // External references
     [SerializeField] EnemySpawner enemySpawner;
@@ -72,9 +75,9 @@ public class Player : MonoBehaviour
 
     private void HandleGameBeat(GameBeat gameBeat)
     {
+        spriteAnimtor.ResetTrigger(beatTriggerName);
         spriteAnimtor.SetTrigger(beatTriggerName);
         Debug.Log("Animator trigger set");
-        //spriteAnimtor.ResetTrigger(beatTriggerName);
     }
 
     // Update is called once per frame
@@ -86,19 +89,23 @@ public class Player : MonoBehaviour
         {
             // Hit left
             AttackDirection(false, AttackType.Hit);
+            leftArmAnimator.SetBool(armDownBoolName, true);
         } else if (Input.GetMouseButtonUp(0) || Input.GetKeyUp(KeyCode.A))
         {
             // Flip left
             AttackDirection(false, AttackType.Flip);
+            leftArmAnimator.SetBool(armDownBoolName, false);
         }
         if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.D))
         {
             // Hit right
             AttackDirection(true, AttackType.Hit);
+            rightArmAnimator.SetBool(armDownBoolName, true);
         } else if (Input.GetMouseButtonUp(1) || Input.GetKeyUp(KeyCode.D))
         {
             // Flip right
             AttackDirection(true, AttackType.Flip);
+            rightArmAnimator.SetBool(armDownBoolName, false);
 
         }
     }
