@@ -131,19 +131,21 @@ public class EnemySpawner : MonoBehaviour
     }
 
     // TODO: The "get closest" thing is jank. Just make it a list of enemies
-    public void DestroyEnemy(Enemy toDestroy)
+    public void DequeueEnemy(Enemy toDestroy)
     {
         // TODO: enemy pooling
         if (GetClosestEnemy(EnemyDirection.FromLeft) == toDestroy)
         {
             // Destroy closest on left
             leftEnemies.Dequeue();
-            Destroy(toDestroy.gameObject);
+            //Destroy(toDestroy.gameObject);
+            Debug.Log("Dequeued enemy on left");
         } else if (GetClosestEnemy(EnemyDirection.FromRight) == toDestroy)
         {
             // Destroy closest on right
             rightEnemies.Dequeue();
-            Destroy(toDestroy.gameObject);
+            //Destroy(toDestroy.gameObject);
+            Debug.Log("Dequeued enemy on right");
         } else
         {
             // Did not match closest on left nor right, something is wrong

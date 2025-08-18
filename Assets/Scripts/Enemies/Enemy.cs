@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public enum EnemyDirection
@@ -17,21 +18,20 @@ abstract public class Enemy : MonoBehaviour
     private float targetHitPoint;
     private float targetTime;
     private float timeToTravel;
+    private bool isMoving = true;
+    private bool isAttackable = true;
 
     private EnemySpawner enemySpawner;
     private Player player;
+
+    // Visuals
+    [SerializeField] private SpriteRenderer sprite;
+    [SerializeField] private ParticleSystem deathParticles;
 
     public float XPos { get { return transform.position.x; } }
     protected bool WasMissed { get { return wasMissed; } }
 
     private bool reachedTarget = false;
-
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
 
     public void Initialize(EnemySpawner enemySpawner, Player player, EnemyDirection direction, float spawnTime, float numBeatsToTravel)
     {
@@ -74,12 +74,14 @@ abstract public class Enemy : MonoBehaviour
     void Update()
     {
         //transform.Translate(GetVelocity(), 0, 0);
-
-        transform.position = new Vector2(GetXPosition(), transform.position.y);
-        if (player.IsPointInHurtbox(transform.position))
+        if (isMoving)
         {
-            player.Damage();
-            this.Kill();
+            transform.position = new Vector2(GetXPosition(), transform.position.y);
+            if (player.IsPointInHurtbox(transform.position))
+            {
+                player.Damage();
+                this.Kill();
+            }
         }
     }
 
@@ -88,6 +90,7 @@ abstract public class Enemy : MonoBehaviour
 
     public void Attack(AttackType type)
     {
+        if (!isAttackable) return;
         if (!wasMissed) 
         {
             if (IsVulnerableToAttackType(type))
@@ -103,13 +106,28 @@ abstract public class Enemy : MonoBehaviour
 
     protected void Kill()
     {
-        enemySpawner.DestroyEnemy(this);
+        isMoving = false;
+        isAttackable = false;
+        enemySpawner.DequeueEnemy(this);
         // TODO: animate cool death that looks different for different enemies
         //Debug.Log($"Destroyed at time {Time.time}, difference of {Time.time - targetTime} from target");
+        StartCoroutine(AnimateDeath());
+    }
+
+    private IEnumerator AnimateDeath()
+    {
+        sprite.enabled = false;
+        deathParticles.Play();
+        while (deathParticles.isPlaying)
+        {
+            yield return null;
+        }
+        Destroy(this.gameObject);
     }
 
     public void Miss(AttackType type)
     {
+        if (!isAttackable) return;
         if (IsVulnerableToAttackType(type))
         {
             // Right attack, wrong time == true miss
@@ -121,6 +139,6 @@ abstract public class Enemy : MonoBehaviour
     private void TrueMiss()
     {
         wasMissed = true;
-        GetComponent<SpriteRenderer>().color = Color.red;
+       sprite.color = Color.red;
     }
 }

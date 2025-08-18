@@ -77,7 +77,6 @@ public class Player : MonoBehaviour
     {
         spriteAnimtor.ResetTrigger(beatTriggerName);
         spriteAnimtor.SetTrigger(beatTriggerName);
-        Debug.Log("Animator trigger set");
     }
 
     // Update is called once per frame
