@@ -95,6 +95,8 @@ abstract public class Enemy : MonoBehaviour
         {
             if (IsVulnerableToAttackType(type))
             {
+                // TODO: Move to Kill method
+                GameManager.Instance.Score();
                 // TODO: revise if multiple hits
                 Kill();
             } else

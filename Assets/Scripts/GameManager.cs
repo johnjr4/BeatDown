@@ -5,7 +5,10 @@ public class GameManager : MonoBehaviour
     private static GameManager instance;
     public static GameManager Instance { get { return instance; } }
 
+    private int score;
+
     public static event System.Action<DifficultySetting> OnDifficultyChange;
+    public static event System.Action<int> OnScore;
 
     private void Awake()
     {
@@ -22,7 +25,7 @@ public class GameManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        score = 0;
     }
 
     // Update is called once per frame
@@ -56,5 +59,11 @@ public class GameManager : MonoBehaviour
                 SetDifficulty(DifficultySetting.Epic());
                 break;
         }
+    }
+
+    public void Score()
+    {
+        score++;
+        OnScore?.Invoke(score);
     }
 }
