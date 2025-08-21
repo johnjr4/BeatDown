@@ -57,7 +57,6 @@ public class Metronome : MonoBehaviour
     public static event System.Action<GameBeat> OnGameBeat;
     public static event System.Action OnMetronomeStart;
     public static event System.Action OnMetronomeStop;
-    public static event System.Action<int> OnTempoChange;
 
     public int Bpm { get { return bpm; } }
     public double SecondsPerBeat { get; private set; }
