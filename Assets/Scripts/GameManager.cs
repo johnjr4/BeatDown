@@ -7,8 +7,11 @@ public class GameManager : MonoBehaviour
 
     private int score;
 
+    private GameState currentState;
+
     public static event System.Action<DifficultySetting> OnDifficultyChange;
     public static event System.Action<int> OnScore;
+    public static event System.Action<bool> OnPauseToggle;
 
     private void Awake()
     {
@@ -26,6 +29,7 @@ public class GameManager : MonoBehaviour
     void Start()
     {
         score = 0;
+        currentState = new GameState();
     }
 
     // Update is called once per frame
@@ -66,4 +70,24 @@ public class GameManager : MonoBehaviour
         score++;
         OnScore?.Invoke(score);
     }
+
+    public void ToggleGamePause()
+    {
+        if (!currentState.isPaused)
+        {
+            // Pause game
+            currentState.isPaused = true;
+            currentState.isInputAllowed = false;
+            Time.timeScale = 0f;
+        } else
+        {
+            // Unpause game
+            currentState.isPaused = false;
+            currentState.isInputAllowed = true;
+            Time.timeScale = 1f;
+        }
+        OnPauseToggle?.Invoke(currentState.isPaused);
+    }
+
+
 }

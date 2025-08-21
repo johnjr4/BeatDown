@@ -97,11 +97,13 @@ public class Metronome : MonoBehaviour
     private void OnEnable()
     {
         GameManager.OnDifficultyChange += ChangeDifficulty;
+        GameManager.OnPauseToggle += TogglePauseMetronome;
     }
 
     private void OnDisable()
     {
         GameManager.OnDifficultyChange -= ChangeDifficulty;
+        GameManager.OnPauseToggle -= TogglePauseMetronome;
     }
 
     private void Update()
@@ -124,6 +126,12 @@ public class Metronome : MonoBehaviour
                 break;
             }
         }
+    }
+
+    private void TogglePauseMetronome(bool isPaused)
+    {
+        AudioListener.pause = isPaused;
+        isMetronomeOn = !isPaused;
     }
 
     private void Beat(GameBeat gameBeat)
