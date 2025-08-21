@@ -197,8 +197,6 @@ public class Metronome : MonoBehaviour
         samplesPerBeat = sampleRate * 60.0F / bpm * 4.0F / signatureLo;
         SecondsPerBeat = (1.0 / bpm) * 60.0f;
 
-        OnTempoChange?.Invoke(newBpm);
-
         isMetronomeOn = initialMetronomeState;
     }
 
