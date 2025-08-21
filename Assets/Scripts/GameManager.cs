@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -11,8 +12,12 @@ public class GameManager : MonoBehaviour
     private GameState currentState;
 
     public static event System.Action<DifficultySetting> OnDifficultyChange;
-    public static event System.Action<int> OnScore;
+    public static event System.Action OnGameStart;
+    public static event System.Action<int> OnSetScore;
     public static event System.Action<bool> OnPauseToggle;
+
+    private const int numStartupBeats = 4;
+    private int startupBeatsRemaining;
 
     private void Awake()
     {
@@ -29,8 +34,7 @@ public class GameManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        score = 0;
-        currentState = new GameState();
+        StartCoroutine(StartGameSequence());
     }
 
     // Update is called once per frame
@@ -66,28 +70,53 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    private void SetScore(int score)
+    {
+        this.score = score;
+        OnSetScore?.Invoke(score);
+    }
+
     public void Score()
     {
-        score++;
-        OnScore?.Invoke(score);
+        SetScore(score + 1);
+    }
+
+    public void SetGamePaused(bool isPaused)
+    {
+        currentState.isPaused = isPaused;
+        currentState.isInputAllowed = !isPaused;
+        Time.timeScale = isPaused ? 0f : 1f;
+        OnPauseToggle?.Invoke(currentState.isPaused);
     }
 
     public void ToggleGamePause()
     {
-        if (!currentState.isPaused)
+        SetGamePaused(!currentState.isPaused);
+    }
+
+    private IEnumerator StartGameSequence()
+    {
+        Debug.Log("Beginning start game sequence...");
+        SetScore(0);
+        currentState = new GameState();
+        SetGamePaused(currentState.isPaused);
+        SetDifficulty(DifficultySetting.Medium());
+        startupBeatsRemaining = numStartupBeats;
+        Metronome.OnGameBeat += HandleStartupBeat;
+        Metronome.Instance.StartMetronome();
+        while (startupBeatsRemaining > 0)
         {
-            // Pause game
-            currentState.isPaused = true;
-            currentState.isInputAllowed = false;
-            Time.timeScale = 0f;
-        } else
-        {
-            // Unpause game
-            currentState.isPaused = false;
-            currentState.isInputAllowed = true;
-            Time.timeScale = 1f;
+            yield return null;
         }
-        OnPauseToggle?.Invoke(currentState.isPaused);
+        Metronome.OnGameBeat -= HandleStartupBeat;
+        Debug.Log("Go!");
+        OnGameStart?.Invoke();
+    }
+
+    private void HandleStartupBeat(GameBeat gameBeat)
+    {
+        Debug.Log($"Starting in {startupBeatsRemaining}...");
+        startupBeatsRemaining--;
     }
 
     public void RestartGame()

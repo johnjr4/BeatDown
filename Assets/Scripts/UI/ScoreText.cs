@@ -19,12 +19,12 @@ public class ScoreText : MonoBehaviour
 
     private void OnEnable()
     {
-        GameManager.OnScore += UpdateScore;
+        GameManager.OnSetScore += UpdateScore;
     }
 
     private void OnDisable()
     {
-        GameManager.OnScore -= UpdateScore;
+        GameManager.OnSetScore -= UpdateScore;
     }
 
     

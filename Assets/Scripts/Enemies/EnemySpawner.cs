@@ -20,6 +20,7 @@ public class EnemySpawner : MonoBehaviour
     private float leftSpawnPoint;
     private float rightSpawnPoint;
 
+    private bool isSpawning = false;
     // Keeps track of all enemies currently "alive"
     private Queue<Enemy> leftEnemies = new Queue<Enemy>();
     private Queue<Enemy> rightEnemies = new Queue<Enemy>();
@@ -41,20 +42,25 @@ public class EnemySpawner : MonoBehaviour
     private void OnEnable()
     {
         Metronome.OnGameBeat += HandleBeat;
-        Metronome.OnMetronomeStart += HandleStart;
-        //Metronome.OnTempoChange += SetSpawnpointsFromBpm;
+        Metronome.OnMetronomeStart += HandleMetronomeStart;
+        GameManager.OnGameStart += HandleGameStart;
         GameManager.OnDifficultyChange += HandleSetDifficulty;
     }
 
     private void OnDisable()
     {
         Metronome.OnGameBeat -= HandleBeat;
-        Metronome.OnMetronomeStart -= HandleStart;
-        //Metronome.OnTempoChange += SetSpawnpointsFromBpm;
+        Metronome.OnMetronomeStart -= HandleMetronomeStart;
+        GameManager.OnGameStart -= HandleGameStart;
         GameManager.OnDifficultyChange -= HandleSetDifficulty;
     }
 
-    private void HandleStart()
+    private void HandleGameStart()
+    {
+        isSpawning = true;
+    }
+
+    private void HandleMetronomeStart()
     {
         SetSpawnpointsFromBpm(Metronome.Instance.Bpm);
     }
@@ -76,6 +82,7 @@ public class EnemySpawner : MonoBehaviour
 
     private void HandleBeat(GameBeat gameBeat)
     {
+        if (!isSpawning) return;
         // TODO: Use enemy pooling for performance?
         bool leftSpawn = Random.Range(0, 1f) <= spawnChance;
         bool rightSpawn = Random.Range(0, 1f) <= spawnChance;
