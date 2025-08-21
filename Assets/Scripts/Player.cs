@@ -11,6 +11,11 @@ public class Player : MonoBehaviour
     [Range(0f, 1f)]
     [SerializeField] private float hitboxPercentage;
 
+    // Additional parameters
+    private bool isDamageable = true;
+    private const int playerHitpoints = 1;
+    private int playerHealth;
+
     // Internal references
     private BoxCollider2D hurtbox;
     [SerializeField] private Animator spriteAnimtor;
@@ -52,6 +57,8 @@ public class Player : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        playerHealth = playerHitpoints;
+        isDamageable = true;
         var leftBox = GetLeftHitbox();
         var rightBox = GetRightHitbox();
         leftMarker.position = new Vector2((leftBox.x + leftBox.y) / 2, leftMarker.position.y);
@@ -82,6 +89,7 @@ public class Player : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (!GameManager.Instance.CurrentState.isInputAllowed) return;
         //DrawBoxes();
         // TODO: Using new input system (or at least future-proofing for mobile) should be top priority
         if (Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.A))
@@ -191,7 +199,14 @@ public class Player : MonoBehaviour
 
     public void Damage()
     {
+        if (!isDamageable) return;
         //Debug.Log("Player damaged!");
+        playerHealth -= 1;
+        if (playerHealth <= 0)
+        {
+            isDamageable = false;
+            GameManager.Instance.GameOver();
+        }
     }
 
     private void OnDrawGizmosSelected()

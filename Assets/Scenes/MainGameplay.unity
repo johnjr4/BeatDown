@@ -6198,21 +6198,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &646964440026259944
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2674646513677055169}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 599d9d9ce791ebd4db3a2c39af2a91a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  background: {fileID: 7448681390673353428}
-  panel: {fileID: 1794264561952664286}
-  isOn: 0
 --- !u!1 &691430607457152532
 GameObject:
   m_ObjectHideFlags: 0
@@ -6417,9 +6402,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3363849473778154275}
-  - component: {fileID: 646964440026259944}
+  - component: {fileID: 3363849473778154276}
   m_Layer: 5
-  m_Name: End Game
+  m_Name: GameOver
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6468,6 +6453,21 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &3363849473778154276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2674646513677055169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8bdff3c78198a0f4f98fae22f124f533, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  background: {fileID: 7448681390673353428}
+  panel: {fileID: 1794264561952664286}
+  isOn: 0
 --- !u!222 &3526063978479874652
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6597,7 +6597,7 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1934030414680041150}
-  m_CullTransparentMesh: 1
+  m_CullTransparentMesh: 0
 --- !u!1001 &4925782898270747499
 PrefabInstance:
   m_ObjectHideFlags: 0

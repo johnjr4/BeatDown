@@ -11,8 +11,11 @@ public class GameManager : MonoBehaviour
 
     private GameState currentState;
 
+    public GameState CurrentState { get { return currentState; } }
+
     public static event System.Action<DifficultySetting> OnDifficultyChange;
     public static event System.Action OnGameStart;
+    public static event System.Action OnGameOver;
     public static event System.Action<int> OnSetScore;
     public static event System.Action<bool> OnPauseToggle;
 
@@ -81,17 +84,25 @@ public class GameManager : MonoBehaviour
         SetScore(score + 1);
     }
 
+    public void GameOver()
+    {
+        currentState.isInputAllowed = false;
+        SetGamePaused(true);
+        Metronome.Instance.StopMetronome();
+        OnGameOver?.Invoke();
+    }
+
     public void SetGamePaused(bool isPaused)
     {
         currentState.isPaused = isPaused;
         currentState.isInputAllowed = !isPaused;
         Time.timeScale = isPaused ? 0f : 1f;
-        OnPauseToggle?.Invoke(currentState.isPaused);
     }
 
     public void ToggleGamePause()
     {
         SetGamePaused(!currentState.isPaused);
+        OnPauseToggle?.Invoke(currentState.isPaused);
     }
 
     private IEnumerator StartGameSequence()
