@@ -5,7 +5,7 @@ public class MenuManager : MonoBehaviour
 {
     public void StartGame()
     {
-        SceneManager.LoadScene(SceneNames.gameplayScene);
+        SceneManager.LoadScene(SceneNames.gameplay);
     }
 
     public void ExitGame()

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
@@ -89,5 +90,14 @@ public class GameManager : MonoBehaviour
         OnPauseToggle?.Invoke(currentState.isPaused);
     }
 
+    public void RestartGame()
+    {
+        // TODO: Don't do this with scene loading, there is no need and it will be slow and you'll have to have a loading bar
+        SceneManager.LoadScene(SceneNames.gameplay);
+    }
 
+    public void ExitToMenu()
+    {
+        SceneManager.LoadScene(SceneNames.mainMenu);
+    }
 }

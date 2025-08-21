@@ -6126,7 +6126,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   background: {fileID: 8363310203394527870}
   panel: {fileID: 840475552880812660}
-  isOn: 1
+  isOn: 0
 --- !u!224 &2053749067 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7592457115618539942, guid: db800ea733a45b04d94ebba97502d593, type: 3}
@@ -6230,7 +6230,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &840475552880812660
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6759,7 +6759,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!222 &5456002364610783924
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6990,6 +6990,18 @@ PrefabInstance:
     - target: {fileID: 831583905604961385, guid: d20c33c971733564aa2cbf345e5b7433, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4105345916022712352, guid: d20c33c971733564aa2cbf345e5b7433, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 378192161}
+    - target: {fileID: 4105345916022712352, guid: d20c33c971733564aa2cbf345e5b7433, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: RestartGame
+      objectReference: {fileID: 0}
+    - target: {fileID: 4105345916022712352, guid: d20c33c971733564aa2cbf345e5b7433, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: GameManager, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 5133208299119258998, guid: d20c33c971733564aa2cbf345e5b7433, type: 3}
       propertyPath: m_text
@@ -7238,6 +7250,18 @@ PrefabInstance:
     - target: {fileID: 831583905604961385, guid: d20c33c971733564aa2cbf345e5b7433, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4105345916022712352, guid: d20c33c971733564aa2cbf345e5b7433, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 378192161}
+    - target: {fileID: 4105345916022712352, guid: d20c33c971733564aa2cbf345e5b7433, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: ExitToMenu
+      objectReference: {fileID: 0}
+    - target: {fileID: 4105345916022712352, guid: d20c33c971733564aa2cbf345e5b7433, type: 3}
+      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: GameManager, Assembly-CSharp
       objectReference: {fileID: 0}
     - target: {fileID: 5133208299119258998, guid: d20c33c971733564aa2cbf345e5b7433, type: 3}
       propertyPath: m_text
