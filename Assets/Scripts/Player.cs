@@ -36,6 +36,7 @@ public class Player : MonoBehaviour
 
     [Header("Debug Options")]
     [SerializeField] private bool enablePerfectHits = false;
+    [SerializeField] private bool enableHitpointMarkers = false;
 
     public float GetLeftHitPoint()
     {
@@ -61,8 +62,13 @@ public class Player : MonoBehaviour
         isDamageable = true;
         var leftBox = GetLeftHitbox();
         var rightBox = GetRightHitbox();
-        leftMarker.position = new Vector2((leftBox.x + leftBox.y) / 2, leftMarker.position.y);
-        rightMarker.position = new Vector2((rightBox.x + rightBox.y) / 2, rightMarker.position.y);
+        if (enableHitpointMarkers)
+        {
+            leftMarker.gameObject.SetActive(true);
+            rightMarker.gameObject.SetActive(true);
+            leftMarker.position = new Vector2((leftBox.x + leftBox.y) / 2, leftMarker.position.y);
+            rightMarker.position = new Vector2((rightBox.x + rightBox.y) / 2, rightMarker.position.y);
+        }
         if (enablePerfectHits)
         {
             Metronome.OnGameBeat += (r) => AttackDirection(false, AttackType.Hit);

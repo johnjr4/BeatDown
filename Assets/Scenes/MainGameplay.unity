@@ -1237,7 +1237,7 @@ MonoBehaviour:
   signatureHi: 4
   signatureLo: 4
   isAudioOn: 1
-  isVisualOn: 1
+  isVisualOn: 0
   beatSound: {fileID: 8300000, guid: c73bb4032a9e86c40b4dba1e7e213129, type: 3}
   extraAudioLatency: 0.01
   beatBlinker: {fileID: 1360822396}
@@ -1257,7 +1257,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &286225874
 Transform:
   m_ObjectHideFlags: 0
@@ -2857,6 +2857,7 @@ MonoBehaviour:
   leftMarker: {fileID: 286225874}
   rightMarker: {fileID: 1090531834}
   enablePerfectHits: 0
+  enableHitpointMarkers: 0
 --- !u!61 &850363565
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -3523,7 +3524,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1090531834
 Transform:
   m_ObjectHideFlags: 0

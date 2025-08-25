@@ -24,4 +24,9 @@ public class DifficultyManager : MonoBehaviour
         }
         return difficultyRamp.GetDifficulty(currentDifficulty);
     }
+
+    public bool IsFinalDifficulty(DifficultySetting difficulty)
+    {
+        return difficulty == difficultyRamp.GetDifficulty(difficultyRamp.Count - 1);
+    }
 }

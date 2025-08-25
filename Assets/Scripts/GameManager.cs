@@ -54,7 +54,7 @@ public class GameManager : MonoBehaviour
 
     public void SetDifficulty(DifficultySetting difficulty)
     {
-        Debug.Log("Difficulty set!");
+        Debug.Log($"Difficulty set to {difficulty}");
         currentDifficulty = difficulty;
         pointsLeftForDifficulty = difficulty.PointsToComplete;
         OnDifficultyChange?.Invoke(difficulty);
@@ -100,12 +100,16 @@ public class GameManager : MonoBehaviour
 
     private void IncreaseDifficultyMidgame()
     {
+        if (difficultyManager.IsFinalDifficulty(currentDifficulty))
+        {
+            Debug.Log("Already final difficulty, not increasing");
+            return;
+        }
         // Change to next difficulty
-        Debug.Log("Changing difficulty!");
         System.Action callback = () =>
         {
             SetDifficulty(difficultyManager.GetNextDifficulty());
-            Metronome.Instance.CountdownStartMetronome(numStartupBeats, () => { Debug.Log("Difficulty changed!"); }, 0.5f);
+            Metronome.Instance.CountdownStartMetronome(numStartupBeats, () => { }, 2f);
         };
         Metronome.Instance.CountdownStopMetronome(numStartupBeats, callback);
     }
@@ -138,7 +142,6 @@ public class GameManager : MonoBehaviour
         currentState = new GameState();
         SetGamePaused(currentState.isPaused);
         SetDifficulty(difficultyManager.GetNextDifficulty());
-        Debug.Log($"Current difficulty: {currentDifficulty}");
 
         // For some reason the sync gets totally out of whack when starting metronome immediately
         // I am hoping to god this an in-editor problem, but this is a quick fix for now

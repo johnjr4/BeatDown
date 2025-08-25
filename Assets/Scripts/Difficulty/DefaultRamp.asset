@@ -27,14 +27,14 @@ MonoBehaviour:
     bpm: 120
     spawnChance: 0.4
     enemySpeed: 5
-    pointsToComplete: 30
+    pointsToComplete: 40
   - name: Impossible
     bpm: 140
     spawnChance: 0.6
     enemySpeed: 6
-    pointsToComplete: 30
+    pointsToComplete: 50
   - name: Epic
     bpm: 180
     spawnChance: 0.6
     enemySpeed: 8
-    pointsToComplete: 30
+    pointsToComplete: 50
