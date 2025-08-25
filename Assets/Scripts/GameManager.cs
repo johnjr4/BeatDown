@@ -2,6 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+[RequireComponent(typeof(DifficultyManager))]
 public class GameManager : MonoBehaviour
 {
     private static GameManager instance;
@@ -13,14 +14,18 @@ public class GameManager : MonoBehaviour
 
     public GameState CurrentState { get { return currentState; } }
 
+    private DifficultyManager difficultyManager;
+    private DifficultySetting currentDifficulty;
+    private int pointsLeftForDifficulty;
+
     public static event System.Action<DifficultySetting> OnDifficultyChange;
     public static event System.Action OnGameStart;
     public static event System.Action OnGameOver;
     public static event System.Action<int> OnSetScore;
     public static event System.Action<bool> OnPauseToggle;
 
+    private float startupDelay = 2f;
     private const int numStartupBeats = 4;
-    private int startupBeatsRemaining;
 
     private void Awake()
     {
@@ -32,6 +37,7 @@ public class GameManager : MonoBehaviour
         {
             Destroy(this.gameObject);
         }
+        difficultyManager = GetComponent<DifficultyManager>();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -48,6 +54,9 @@ public class GameManager : MonoBehaviour
 
     public void SetDifficulty(DifficultySetting difficulty)
     {
+        Debug.Log("Difficulty set!");
+        currentDifficulty = difficulty;
+        pointsLeftForDifficulty = difficulty.PointsToComplete;
         OnDifficultyChange?.Invoke(difficulty);
     }
 
@@ -82,6 +91,23 @@ public class GameManager : MonoBehaviour
     public void Score()
     {
         SetScore(score + 1);
+        pointsLeftForDifficulty--;
+        if (pointsLeftForDifficulty == 0)
+        {
+            IncreaseDifficultyMidgame();
+        }
+    }
+
+    private void IncreaseDifficultyMidgame()
+    {
+        // Change to next difficulty
+        Debug.Log("Changing difficulty!");
+        System.Action callback = () =>
+        {
+            SetDifficulty(difficultyManager.GetNextDifficulty());
+            Metronome.Instance.CountdownStartMetronome(numStartupBeats, () => { Debug.Log("Difficulty changed!"); }, 0.5f);
+        };
+        Metronome.Instance.CountdownStopMetronome(numStartupBeats, callback);
     }
 
     public void GameOver()
@@ -111,23 +137,18 @@ public class GameManager : MonoBehaviour
         SetScore(0);
         currentState = new GameState();
         SetGamePaused(currentState.isPaused);
-        SetDifficulty(DifficultySetting.Medium());
-        startupBeatsRemaining = numStartupBeats;
-        Metronome.OnGameBeat += HandleStartupBeat;
-        Metronome.Instance.StartMetronome();
-        while (startupBeatsRemaining > 0)
+        SetDifficulty(difficultyManager.GetNextDifficulty());
+        Debug.Log($"Current difficulty: {currentDifficulty}");
+
+        // For some reason the sync gets totally out of whack when starting metronome immediately
+        // I am hoping to god this an in-editor problem, but this is a quick fix for now
+        while (startupDelay > 0)
         {
+            startupDelay -= Time.deltaTime;
             yield return null;
         }
-        Metronome.OnGameBeat -= HandleStartupBeat;
-        Debug.Log("Go!");
-        OnGameStart?.Invoke();
-    }
 
-    private void HandleStartupBeat(GameBeat gameBeat)
-    {
-        Debug.Log($"Starting in {startupBeatsRemaining}...");
-        startupBeatsRemaining--;
+        Metronome.Instance.CountdownStartMetronome(numStartupBeats, () => { OnGameStart?.Invoke(); });
     }
 
     public void RestartGame()

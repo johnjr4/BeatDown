@@ -1535,6 +1535,7 @@ GameObject:
   m_Component:
   - component: {fileID: 378192162}
   - component: {fileID: 378192161}
+  - component: {fileID: 378192163}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -1569,6 +1570,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &378192163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 378192160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83cf7f8bd354faa469340a12b8d87048, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  difficultyRamp: {fileID: 11400000, guid: f8841ecaa5da45046bd734f1a8c0cea6, type: 2}
 --- !u!1 &402574567
 GameObject:
   m_ObjectHideFlags: 0
@@ -4080,7 +4094,7 @@ MonoBehaviour:
   spawnChance: 0.243
   percentFlipEnemies: 0
   enemySpeed: 4
-  beatsForEnemyTravel: 4
+  beatsForEnemyTravel: 3
   basicEnemyPrefab: {fileID: 6502715623566624257, guid: 4f589cf223bf94946b47911ff164eb18, type: 3}
   flipEnemyPrefab: {fileID: 6502715623566624257, guid: f740870af00f63c46bf0a4d8b5b0085c, type: 3}
   player: {fileID: 850363564}

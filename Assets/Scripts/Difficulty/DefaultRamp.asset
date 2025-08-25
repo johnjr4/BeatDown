@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 244ce11694efd614baea52066ecc62f8, type: 3}
+  m_Name: DefaultRamp
+  m_EditorClassIdentifier: 
+  difficultySettings:
+  - name: Easy
+    bpm: 80
+    spawnChance: 0.4
+    enemySpeed: 4
+    pointsToComplete: 15
+  - name: Medium
+    bpm: 100
+    spawnChance: 0.4
+    enemySpeed: 4
+    pointsToComplete: 30
+  - name: Hard
+    bpm: 120
+    spawnChance: 0.4
+    enemySpeed: 5
+    pointsToComplete: 30
+  - name: Impossible
+    bpm: 140
+    spawnChance: 0.6
+    enemySpeed: 6
+    pointsToComplete: 30
+  - name: Epic
+    bpm: 180
+    spawnChance: 0.6
+    enemySpeed: 8
+    pointsToComplete: 30

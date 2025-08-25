@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using Unity.Collections;
@@ -31,6 +32,10 @@ public class Metronome : MonoBehaviour
     private double samplesPerBeat;
     // Control variables
     private bool isMetronomeOn = false;
+    private bool isShutdown = false;
+    private int countdownBeatsRemaining = -1;
+    private System.Action currentCallback;
+    private bool triggerCallbackNow;
     [SerializeField] private bool isAudioOn;
     [SerializeField] private bool isVisualOn;
 
@@ -85,7 +90,7 @@ public class Metronome : MonoBehaviour
         sampleRate = AudioSettings.outputSampleRate;
 
         AudioSettings.GetDSPBufferSize(out int bufferSize, out int numBuffers);
-        outputLatency = (bufferSize * numBuffers) / (float) AudioSettings.outputSampleRate + extraAudioLatency;
+        outputLatency = (bufferSize * numBuffers) / (float)AudioSettings.outputSampleRate + extraAudioLatency;
 
         print($"SampleRate: {sampleRate}");
         print($"Output latency: {outputLatency * 1000}ms");
@@ -112,6 +117,7 @@ public class Metronome : MonoBehaviour
         {
             // Queue a *delayed* GameBeat based on the calculated output latency
             gameBeatQueue.Enqueue(new GameBeat(beatInfo, dspTimeZeroReference, timeZeroReference, outputLatency));
+            if (beatInfo.triggerCallback) triggerCallbackNow = true;
         }
         while (gameBeatQueue.Count > 0)
         {
@@ -120,6 +126,11 @@ public class Metronome : MonoBehaviour
             {
                 Beat(gameBeat);
                 gameBeatQueue.Dequeue();
+                if (triggerCallbackNow)
+                {
+                    currentCallback.Invoke();
+                    triggerCallbackNow = false;
+                }
             } else
             {
                 break;
@@ -136,6 +147,7 @@ public class Metronome : MonoBehaviour
     private void Beat(GameBeat gameBeat)
     {
         //Debug.Log($"GameBeat {gameBeat.beatInfo.beatNum} at {gameBeat.gameTime} (diff of {gameBeat.gameTime - timeZeroReference} from ref) (diff of {(Time.time - gameBeat.gameTime) * 1000}ms from real time)");
+        //Debug.Log($"GameBeat {gameBeat.beatInfo.beatNum} at {gameBeat.unbufferedGameTime} (diff of {gameBeat.unbufferedGameTime - timeZeroReference} from ref) (diff of {(Time.time - gameBeat.unbufferedGameTime) * 1000}ms from real time)");
         OnGameBeat?.Invoke(gameBeat);
         if (isVisualOn)
             beatBlinker.BlinkNum(gameBeat.beatInfo.beatNum);
@@ -174,6 +186,56 @@ public class Metronome : MonoBehaviour
         isMetronomeOn = false;
         beatSoundData.Dispose();
         OnMetronomeStop?.Invoke();
+    }
+
+    private void InitializeCountdown(int numBeats, System.Action callback)
+    {
+        if (countdownBeatsRemaining > 0)
+        {
+            Debug.LogError("Countdown initiated while metronome still starting/stopping!");
+            return;
+        }
+        countdownBeatsRemaining = numBeats;
+        currentCallback = callback;
+    }
+
+    private IEnumerator Delay(float delay, System.Action callback)
+    {
+        float delayRemaining = delay;
+        while (delayRemaining > 0)
+        {
+            delayRemaining -= Time.deltaTime;
+            //Debug.Log($"Delay remaining: {delayRemaining}");
+            yield return null;
+        }
+        callback.Invoke();
+    }
+
+    public void CountdownStartMetronome(int numBeats, System.Action callback, float delay = 0f)
+    {
+        isShutdown = false;
+        System.Action action = () =>
+        {
+            InitializeCountdown(numBeats, callback);
+            StartMetronome();
+        };
+        if (delay > 0)
+        {
+            StartCoroutine(Delay(delay, action));
+        } else
+        {
+            action.Invoke();
+        }
+    }
+
+    public void CountdownStopMetronome(int numBeats, System.Action callback)
+    {
+        isShutdown = true;
+        InitializeCountdown(numBeats, () =>
+        {
+            StopMetronome();
+            callback();
+        });
     }
 
     private void OnDestroy()
@@ -239,14 +301,19 @@ public class Metronome : MonoBehaviour
                 // Queue beat event
                 double scheduledDspTime = AudioSettings.dspTime + (n / sampleRate);
                 //Debug.Log($"Audio Beat {beatNum} at {scheduledDspTime} (diff of {scheduledDspTime - dspTimeZeroReference} from ref)");
-                
-                beatQueue.Enqueue(new BeatInfo(scheduledDspTime, beatNum, beatIndex));
+                bool isFinalCountdownBeat = countdownBeatsRemaining == (isShutdown ? 1 : 0);
+                BeatInfo currentBeat = new BeatInfo(scheduledDspTime, beatNum, beatIndex, countdownBeatsRemaining > 0, isFinalCountdownBeat);
+                beatQueue.Enqueue(currentBeat);
+
                 // Increment relavent beat data
                 nextBeatSampleIdx += samplesPerBeat;
                 beatNum++;
                 beatIndex = (beatNum % signatureHi) + 1;
+                // Increment less relevant beat data
+                countdownBeatsRemaining--;
             }
 
+            // If the sound is being written to this buffer, handle that here
             if (isCurrentlyWritingSound)
             {
                 for (int j = 0; j < channels; j++)

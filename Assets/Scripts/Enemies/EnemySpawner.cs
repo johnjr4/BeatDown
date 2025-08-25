@@ -75,14 +75,15 @@ public class EnemySpawner : MonoBehaviour
     private void SetSpawnpointsFromBpm(int newBpm)
     {
         // Cover exactly beatsForEnemyTravel beat for enemies to get there
-        double distanceToTravel = beatsForEnemyTravel * Metronome.Instance.SecondsPerBeat * enemySpeed;
+        float secondsPerBeat = (1.0f / newBpm) * 60.0f;
+        double distanceToTravel = beatsForEnemyTravel * secondsPerBeat * enemySpeed;
         leftSpawnPoint = (float)(player.GetLeftHitPoint() - distanceToTravel);
         rightSpawnPoint = (float)(distanceToTravel + player.GetRightHitPoint());
     }
 
     private void HandleBeat(GameBeat gameBeat)
     {
-        if (!isSpawning) return;
+        if (!isSpawning || gameBeat.isCosmeticBeat) return;
         // TODO: Use enemy pooling for performance?
         bool leftSpawn = Random.Range(0, 1f) <= spawnChance;
         bool rightSpawn = Random.Range(0, 1f) <= spawnChance;
@@ -147,13 +148,13 @@ public class EnemySpawner : MonoBehaviour
             // Destroy closest on left
             leftEnemies.Dequeue();
             //Destroy(toDestroy.gameObject);
-            Debug.Log("Dequeued enemy on left");
+            //Debug.Log("Dequeued enemy on left");
         } else if (GetClosestEnemy(EnemyDirection.FromRight) == toDestroy)
         {
             // Destroy closest on right
             rightEnemies.Dequeue();
             //Destroy(toDestroy.gameObject);
-            Debug.Log("Dequeued enemy on right");
+            //Debug.Log("Dequeued enemy on right");
         } else
         {
             // Did not match closest on left nor right, something is wrong
