@@ -22,7 +22,6 @@ public class GameManager : MonoBehaviour
     public static event System.Action OnGameStart;
     public static event System.Action OnGameOver;
     public static event System.Action<int> OnSetScore;
-    public static event System.Action<bool> OnPauseToggle;
 
     private float startupDelay = 2f;
     private const int numStartupBeats = 4;
@@ -127,12 +126,7 @@ public class GameManager : MonoBehaviour
         currentState.isPaused = isPaused;
         currentState.isInputAllowed = !isPaused;
         Time.timeScale = isPaused ? 0f : 1f;
-    }
-
-    public void ToggleGamePause()
-    {
-        SetGamePaused(!currentState.isPaused);
-        OnPauseToggle?.Invoke(currentState.isPaused);
+        Metronome.Instance.PauseMetronome(isPaused);
     }
 
     private IEnumerator StartGameSequence()

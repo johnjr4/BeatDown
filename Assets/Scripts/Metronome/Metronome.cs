@@ -95,19 +95,22 @@ public class Metronome : MonoBehaviour
         print($"SampleRate: {sampleRate}");
         print($"Output latency: {outputLatency * 1000}ms");
 
+        // Initialize audio data
+        int numSamples = beatSound.samples * beatSound.channels;
+        beatSoundData = new NativeArray<float>(numSamples, Allocator.Persistent);
+        beatSound.GetData(beatSoundData, 0);
+
         // Can't start metronome by default because it gets out of sync. Assuming it's startup problem
     }
 
     private void OnEnable()
     {
         GameManager.OnDifficultyChange += ChangeDifficulty;
-        GameManager.OnPauseToggle += TogglePauseMetronome;
     }
 
     private void OnDisable()
     {
         GameManager.OnDifficultyChange -= ChangeDifficulty;
-        GameManager.OnPauseToggle -= TogglePauseMetronome;
     }
 
     private void Update()
@@ -138,10 +141,9 @@ public class Metronome : MonoBehaviour
         }
     }
 
-    private void TogglePauseMetronome(bool isPaused)
+    public void PauseMetronome(bool isPaused)
     {
         AudioListener.pause = isPaused;
-        isMetronomeOn = !isPaused;
     }
 
     private void Beat(GameBeat gameBeat)
@@ -160,10 +162,6 @@ public class Metronome : MonoBehaviour
         timeZeroReference = Time.time;
         dspTimeZeroReference = AudioSettings.dspTime;
 
-        // Initialize audio data
-        int numSamples = beatSound.samples * beatSound.channels;
-        beatSoundData = new NativeArray<float>(numSamples, Allocator.Persistent);
-        beatSound.GetData(beatSoundData, 0);
 
         // Beat val
         beatNum = 1;
@@ -184,7 +182,6 @@ public class Metronome : MonoBehaviour
     public void StopMetronome()
     {
         isMetronomeOn = false;
-        beatSoundData.Dispose();
         OnMetronomeStop?.Invoke();
     }
 
@@ -241,6 +238,7 @@ public class Metronome : MonoBehaviour
     private void OnDestroy()
     {
         StopMetronome();
+        beatSoundData.Dispose();
     }
 
     private void ChangeDifficulty(DifficultySetting difficulty)
@@ -276,6 +274,7 @@ public class Metronome : MonoBehaviour
     {
         if (!isMetronomeOn)
             return;
+
 
         // Audio buffer size
         int dataLen = data.Length / channels;
